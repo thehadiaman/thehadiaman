@@ -27,8 +27,31 @@ function barrier(x, z0, z1) {
   }
   const tape = new Mesh(new BoxGeometry(0.02, 0.07, z1 - z0), belt);
   tape.position.set(x, 0.93, (z0 + z1) / 2);
+  tape.name = 'tape';
   group.add(tape);
   return group;
+}
+
+// Knocked over in the stampede (or stood back up).
+function topple(group, over) {
+  let i = 0;
+  for (const m of group.children) {
+    if (m.name === 'tape') {
+      m.visible = !over;
+      continue;
+    }
+    m.userData.up ??= { y: m.position.y, rx: m.rotation.x, ry: m.rotation.y, rz: m.rotation.z };
+    const up = m.userData.up;
+    if (over) {
+      // posts lie on their side at odd angles; their feet stay put
+      const post = up.y > 0.1;
+      m.position.y = post ? 0.06 : up.y;
+      m.rotation.set(post ? Math.PI / 2 : 0, (i++ * 2.3) % Math.PI, 0);
+    } else {
+      m.position.y = up.y;
+      m.rotation.set(up.rx, up.ry, up.rz);
+    }
+  }
 }
 
 function welcomeSign() {
@@ -52,8 +75,6 @@ function welcomeSign() {
   return sign;
 }
 
-const SHOUTS = ['RUN, HADI!', 'behind you!', 'not the TypeScript guy!', 'we’ll… wait here…', 'is this… the interview?', 'mind the… zombies…'];
-
 export class Crowd {
   // sides: [{ x0, x1, z0, z1, face }] — the pens either side of the walk.
   constructor({ scene, world, sides }) {
@@ -62,14 +83,17 @@ export class Crowd {
     this.sides = sides;
     this.people = [];
     this.cheering = 0; // seconds of full cheering left
-    this.scared = false; // zombie mode: hands up, trembling
-    this.bubbles = null;
-    this.shout = 0;
+    this.scared = false; // zombie mode: the sign says HELP!
+    this.fled = false; // zombie mode: the people have run for it
     this.time = 0;
+    this.barriers = [];
+    this.pens = [];
     for (const s of sides) {
       const edge = s.face > 0 ? s.x1 : s.x0; // the barrier runs along the side facing the walk
-      scene.add(barrier(edge, s.z0, s.z1));
-      world.box({ x0: s.x0, x1: s.x1, z0: s.z0, z1: s.z1 });
+      const b = barrier(edge, s.z0, s.z1);
+      scene.add(b);
+      this.barriers.push(b);
+      this.pens.push(world.box({ x0: s.x0, x1: s.x1, z0: s.z0, z1: s.z1 }));
     }
   }
 
@@ -100,6 +124,7 @@ export class Crowd {
           if (actor.current) actor.current.time = rand() * actor.current.getClip().duration;
           this.people.push({
             actor,
+            home: { x: actor.root.position.x, z: actor.root.position.z },
             base: actor.root.rotation.y,
             style: STYLES[(k + row) % STYLES.length],
             phase: rand() * Math.PI * 2,
@@ -133,26 +158,39 @@ export class Crowd {
     }
   }
 
-  // Zombie mode on or off.
-  scare(on, bubbles) {
+  // Zombie mode on or off: the sign is turned over to its HELP! side.
+  scare(on) {
     this.scared = on;
-    this.bubbles = bubbles;
     this.sign?.refresh(on);
+  }
+
+  // Zombie mode: the barriers go over and the people are handed out to run
+  // for their lives. Returns their actors.
+  release() {
+    this.fled = true;
+    this.pens.forEach((pen) => (pen.walk = false));
+    this.barriers.forEach((b) => topple(b, true));
+    return this.people.map((p) => p.actor);
+  }
+
+  // …and afterwards, everyone back behind the barriers.
+  gather() {
+    this.fled = false;
+    this.pens.forEach((pen) => (pen.walk = true));
+    this.barriers.forEach((b) => topple(b, false));
+    for (const p of this.people) {
+      const root = p.actor.root;
+      root.position.set(p.home.x, 0, p.home.z);
+      root.rotation.set(0, p.base, 0);
+      root.visible = true;
+      p.lift = 0;
+      p.actor.play('idle');
+    }
   }
 
   update(dt, hadi) {
     this.time += dt;
-    if (!this.people.length) return;
-    // scared: now and then someone shouts a warning as he passes
-    if (this.scared && this.bubbles) {
-      this.shout -= dt;
-      const p0 = this.people[0].actor.root.position;
-      if (this.shout <= 0 && Math.hypot(hadi.x - p0.x, hadi.z - p0.z) < 26) {
-        this.shout = 3 + Math.random() * 2.5;
-        const who = this.people[Math.floor(Math.random() * this.people.length)];
-        this.bubbles.say(who.actor.root, SHOUTS[Math.floor(Math.random() * SHOUTS.length)], { seconds: 2.4 });
-      }
-    }
+    if (!this.people.length || this.fled) return;
     this.cheering = Math.max(0, this.cheering - dt);
     const t = this.time;
     for (const p of this.people) {
@@ -165,7 +203,7 @@ export class Crowd {
       actor.update(dt);
       // the cheer swells in and dies away; after it, the odd wave as he passes
       const wave = near && Math.sin(t * 0.7 + p.phase * 3) > 0.93;
-      const want = this.scared || this.cheering > 0 || wave ? 1 : 0;
+      const want = this.cheering > 0 || wave ? 1 : 0;
       p.lift += (want - p.lift) * Math.min(1, dt * (want ? 5 : 2));
       if (p.lift < 0.001) p.lift = 0;
       // turn a little towards him (never so far they turn their back on the walk)
@@ -193,16 +231,6 @@ export class Crowd {
         bone.rotation.z + (z - bone.rotation.z) * k,
       );
     };
-    if (this.scared) {
-      // hands up, shaking like a leaf
-      const shake = Math.sin(s * 47 + p.phase) * 0.07;
-      set(l, 0, 0, 1.45 + shake);
-      set(r, 0, 0, -1.45 + shake);
-      root.position.y = 0;
-      root.rotation.z = Math.sin(s * 39 + p.phase) * 0.035 * k;
-      return;
-    }
-    root.rotation.z = 0;
     if (p.style === 'both') {
       set(l, 0, 0, 1.25 + Math.sin(s * 9 + p.phase) * 0.2);
       set(r, 0, 0, -1.25 - Math.sin(s * 9 + p.phase + 1.3) * 0.2);

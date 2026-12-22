@@ -477,7 +477,7 @@ kbd {
   justify-content: center;
   gap: 6px 14px;
   width: max-content;
-  max-width: min(460px, calc(100vw - 24px));
+  max-width: min(600px, calc(100vw - 24px));
   padding: 9px 12px;
   border-radius: 8px;
   border-top: 3px solid #c8372d;
@@ -504,8 +504,44 @@ kbd {
 }
 .zombie button:hover { border-color: #ff6a55; }
 .zombie kbd { margin-right: 3px; color: var(--ink); }
-.zombie__punch { display: none; }
-.is-touch .zombie__punch { display: inline-block; border-color: #c8372d; }
+.zombie__level { margin-left: 4px; padding: 2px 6px; border-radius: 3px; background: #c8372d; color: #fff; font-size: 0.85rem; }
+.zombie__weapons { display: inline-flex; gap: 4px; }
+.zombie__weapons button { position: relative; overflow: hidden; }
+.zombie__weapons button.is-on { border-color: #f3aa1c; color: #f3aa1c; }
+/* how ready the weapon is: a bar filling along the bottom */
+.zombie__weapons button::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 3px;
+  width: calc(var(--ready, 1) * 100%);
+  background: currentColor;
+  opacity: 0.7;
+}
+/* phones: a big thumb button for attacking (hold it to keep going) */
+.zattack { display: none; }
+.is-touch .zattack:not([hidden]) {
+  position: fixed;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: calc(max(8px, env(safe-area-inset-bottom)) + 64px);
+  z-index: 12;
+  display: grid;
+  place-items: center;
+  width: 82px;
+  height: 82px;
+  border: 3px solid rgba(255, 255, 255, 0.85);
+  border-radius: 50%;
+  background: rgba(200, 55, 45, 0.88);
+  color: #fff;
+  font: 600 1.05rem/1 var(--cond);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.is-touch .zattack:active { background: #e0453a; transform: scale(0.95); }
 .zombie__help { flex-basis: 100%; color: #8f8a7e; font-size: 0.76rem; text-align: center; }
 .zombie__help kbd { margin: 0 1px; }
 .is-touch .zombie__help, .is-touch .zombie kbd { display: none; }
@@ -519,6 +555,17 @@ kbd {
   transition: opacity 0.5s ease-out;
 }
 .bite.is-on { opacity: 1; transition: none; }
+/* bitten on the harder levels: green creeping in from the edges */
+.infect {
+  position: fixed;
+  inset: 0;
+  z-index: 8;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, transparent 35%, rgba(70, 150, 40, 0.6));
+  mix-blend-mode: multiply;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
 
 /* destination picker */
 .picker {
@@ -549,6 +596,7 @@ kbd {
   cursor: pointer;
 }
 .picker li button:hover, .picker li button:focus-visible { border-color: var(--cobalt); color: var(--cobalt); }
+.picker li button small { display: block; margin-top: 3px; color: var(--ink-soft); font-weight: 400; font-size: 0.82rem; line-height: 1.35; }
 .picker__cancel { margin-top: 10px; border: 0; background: none; color: var(--ink-soft); font-weight: 600; cursor: pointer; }
 
 /* thumb stick (phones, while driving or flying) */

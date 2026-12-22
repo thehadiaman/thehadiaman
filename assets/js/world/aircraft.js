@@ -41,8 +41,8 @@ function wrap(a) {
 }
 
 export class Aircraft {
-  constructor({ refs, world, rig, camera, player, ui, rescuer, reducedMotion, onDisembark, onMoved }) {
-    Object.assign(this, { refs, world, rig, camera, player, ui, rescuer, reducedMotion, onDisembark, onMoved });
+  constructor({ refs, world, rig, camera, player, ui, rescuer, reducedMotion, onDisembark, onMoved, onRescue, onRescued }) {
+    Object.assign(this, { refs, world, rig, camera, player, ui, rescuer, reducedMotion, onDisembark, onMoved, onRescue, onRescued });
     this.plane = refs.plane.plane;
     this.gear = refs.plane.gear;
     this.mode = 'parked'; // parked | auto | manual | rescue | rollout
@@ -425,6 +425,7 @@ export class Aircraft {
     r.pose('fall');
     r.lean(1.15);
     this.ui.flight({ ...this.hudState(), banner: 'Mayday. Rescue unit on its way.' });
+    this.onRescue?.(r);
   }
 
   // Head for open water between the coasts, away from towers and land.
@@ -433,8 +434,10 @@ export class Aircraft {
     return Math.atan2(-(-232 - p.z), 330 - p.x);
   }
 
+  // Where the rescuer's feet go while it holds the plane up: far enough
+  // under the belly (1.8 m up in the plane's frame) for its hands to reach.
   attachPoint(out) {
-    return out.set(9, -1.9, 0).applyMatrix4(this.plane.matrixWorld);
+    return out.set(9, 1.8 - (this.rescuer.reach ?? 3.7), 0).applyMatrix4(this.plane.matrixWorld);
   }
 
   flyRescue(dt) {
@@ -474,7 +477,8 @@ export class Aircraft {
       this.orient();
       this.plane.updateMatrixWorld();
       this.attachPoint(r.root.position);
-      r.root.quaternion.copy(this.plane.quaternion).multiply(new Quaternion().setFromEuler(new Euler(0, -Math.PI / 2, 0)));
+      // facing the way the plane flies
+      r.root.quaternion.copy(this.plane.quaternion).multiply(new Quaternion().setFromEuler(new Euler(0, Math.PI / 2, 0)));
       return;
     }
     if (R.t < A + 4.8) {
@@ -484,6 +488,7 @@ export class Aircraft {
         R.leaveFrom = r.root.position.clone();
         r.pose('fall');
         r.lean(0.4);
+        this.onRescued?.(r);
       }
       const k = (R.t - A - 3.2) / 1.6;
       this.v += (58 - this.v) * Math.min(1, dt * 1.2);
@@ -514,7 +519,8 @@ export class Aircraft {
     const zoom = this.rig.distance / 17;
     const want = p.clone();
     if (this.mode === 'rescue') {
-      want.addScaledVector(nose, -12).addScaledVector(side, 34 * zoom).add(new Vector3(0, 3, 0));
+      // abeam and a little low, so the near wing doesn't hide whoever holds the belly
+      want.addScaledVector(nose, 2).addScaledVector(side, 30 * zoom).add(new Vector3(0, -2.5, 0));
     } else if (this.mode === 'manual') {
       want.addScaledVector(nose, -30 * zoom).add(new Vector3(0, 9 * zoom, 0));
     } else {
@@ -522,7 +528,7 @@ export class Aircraft {
     }
     want.y = Math.max(want.y, 2);
     this.camPos.lerp(want, 1 - Math.exp(-dt * (this.mode === 'manual' ? 4 : 2.2)));
-    this.camLook.lerp(p.clone().addScaledVector(nose, this.mode === 'rescue' ? 0 : 12), 1 - Math.exp(-dt * 5));
+    this.camLook.lerp(p.clone().addScaledVector(nose, this.mode === 'rescue' ? 5 : 12), 1 - Math.exp(-dt * 5));
     this.camera.position.copy(this.camPos);
     this.camera.lookAt(this.camLook);
   }

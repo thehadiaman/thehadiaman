@@ -1,5 +1,6 @@
-// Sound, all synthesised with Web Audio: no files to download, and every sound
+// Sound, synthesised with Web Audio: no files to download, and every sound
 // can follow what's happening (engine pitch with speed, footsteps by surface).
+// The one exception is music, played from a file when there is one.
 // It is off until the visitor asks for it with the speaker button (or M), and
 // that choice is remembered. Until then no AudioContext is created at all.
 
@@ -76,6 +77,9 @@ export class Sound {
     this.master.connect(comp).connect(c.destination);
     this.sfx = c.createGain();
     this.sfx.connect(this.master);
+    this.music = c.createGain(); // recorded music, when there is any
+    this.music.gain.value = 0.34;
+    this.music.connect(this.master);
     this.bed = c.createGain(); // ambience
     this.bed.gain.value = 0.6;
     this.bed.connect(this.master);
@@ -96,6 +100,7 @@ export class Sound {
     this.hiss = this.loopNoise({ type: 'highpass', freq: 2500, q: 0.5, out: this.sfx });
     this.engine = this.makeEngine();
     this.drone = this.makeDrone();
+    this.siren = this.makeSiren();
   }
 
   loopNoise({ type, freq, q, out }) {
@@ -158,6 +163,30 @@ export class Sound {
     return { gain, filter };
   }
 
+  // Far-off sirens for the apocalypse: a slow wail, through a narrow band so
+  // it sounds a long way away.
+  makeSiren() {
+    const c = this.ctx;
+    const o = c.createOscillator();
+    o.type = 'triangle';
+    o.frequency.value = 760;
+    const wail = c.createOscillator();
+    wail.frequency.value = 0.22;
+    const depth = c.createGain();
+    depth.gain.value = 240;
+    wail.connect(depth).connect(o.frequency);
+    const f = c.createBiquadFilter();
+    f.type = 'bandpass';
+    f.frequency.value = 900;
+    f.Q.value = 2;
+    const gain = c.createGain();
+    gain.gain.value = 0;
+    o.connect(f).connect(gain).connect(this.bed);
+    o.start();
+    wail.start();
+    return { gain };
+  }
+
   /* ------------------------------------------------ helpers */
 
   // Volume and stereo position for a sound at (x, z), from the camera.
@@ -187,6 +216,7 @@ export class Sound {
   }
 
   burst({ at = 0, dur = 0.05, type = 'lowpass', freq = 1000, q = 0.7, level = 0.2, pan = 0, attack = 0.002, sweep = null, bus }) {
+    if (level < 0.0005) return; // out of earshot (and ramps can't reach 0)
     const c = this.ctx;
     const t = c.currentTime + at;
     const src = c.createBufferSource();
@@ -207,6 +237,7 @@ export class Sound {
   }
 
   tone({ at = 0, dur = 0.2, type = 'sine', from, to = from, level = 0.2, pan = 0, attack = 0.005, bus }) {
+    if (level < 0.0005) return;
     const c = this.ctx;
     const t = c.currentTime + at;
     const o = c.createOscillator();
@@ -371,6 +402,169 @@ export class Sound {
     }
   }
 
+  /* ------------------------------------------------ zombie mode: weapons and mayhem */
+
+  // An explosion: a crack, a deep thump and a long rumble. Far off, it's
+  // quieter and arrives a moment after the flash.
+  boom(x, z, size = 6) {
+    if (!this.ready) return;
+    const d = Math.hypot(x - this.listener.x, z - this.listener.z);
+    const { level, pan } = this.where(x, z, 170);
+    const k = Math.min(1.3, size / 6) * Math.max(0.12, level);
+    const late = Math.min(0.3, d / 340);
+    this.burst({ at: late, dur: 0.14, type: 'highpass', freq: 900, level: 0.22 * k, pan });
+    this.tone({ at: late, dur: 0.7, from: 90, to: 30, level: 0.55 * k, pan, attack: 0.004 });
+    this.burst({ at: late, dur: 2.4, type: 'lowpass', freq: 420, sweep: 55, q: 0.4, level: 0.75 * k, attack: 0.01, pan });
+    for (let i = 0; i < 6; i++) {
+      this.burst({ at: late + 0.15 + Math.random() * 0.9, dur: 0.03, type: 'highpass', freq: 2200 + Math.random() * 1500, level: 0.05 * k, pan });
+    }
+  }
+
+  shotgun() {
+    if (!this.ready) return;
+    this.burst({ dur: 0.18, type: 'bandpass', freq: 1100, q: 0.6, level: 0.3, attack: 0.001 });
+    this.tone({ dur: 0.22, from: 140, to: 45, level: 0.3, attack: 0.002 });
+    this.burst({ at: 0.32, dur: 0.05, type: 'bandpass', freq: 2600, q: 3, level: 0.06 }); // the pump
+    this.burst({ at: 0.42, dur: 0.05, type: 'bandpass', freq: 2100, q: 3, level: 0.06 });
+  }
+
+  // the tesla gun: a crackling, buzzing arc
+  zap() {
+    if (!this.ready) return;
+    this.tone({ dur: 0.28, type: 'sawtooth', from: 180, to: 95, level: 0.12, attack: 0.003 });
+    this.tone({ dur: 0.2, type: 'square', from: 1400, to: 600, level: 0.035 });
+    for (let i = 0; i < 6; i++) this.burst({ at: i * 0.04, dur: 0.025, type: 'highpass', freq: 3000, level: 0.09 });
+  }
+
+  rocket() {
+    if (!this.ready) return;
+    this.burst({ dur: 0.1, type: 'lowpass', freq: 500, level: 0.25, attack: 0.002 });
+    this.burst({ dur: 1.1, type: 'bandpass', freq: 600, sweep: 2400, q: 0.7, level: 0.16, attack: 0.03 });
+  }
+
+  splash(x, z) {
+    if (!this.ready) return;
+    const { level, pan } = this.where(x, z, 40);
+    if (level < 0.02) return;
+    this.burst({ dur: 0.35, type: 'lowpass', freq: 3000, sweep: 500, level: 0.2 * level, pan, attack: 0.004 });
+    this.tone({ dur: 0.12, from: 600, to: 1500, level: 0.06 * level, pan });
+  }
+
+  // the frying pan: a bright metal bong
+  clang(x, z) {
+    if (!this.ready) return;
+    const { level, pan } = this.where(x, z, 30);
+    if (level < 0.02) return;
+    for (const [f, k] of [[520, 1], [1347, 0.5], [2210, 0.3]]) this.tone({ dur: 0.9, type: 'sine', from: f, level: 0.14 * k * level, pan, attack: 0.002 });
+  }
+
+  swing() {
+    if (!this.ready) return;
+    this.burst({ dur: 0.2, type: 'bandpass', freq: 500, sweep: 1800, q: 1.2, level: 0.1, attack: 0.06 });
+  }
+
+  // a panicked scream: a voice sliding up and down through vowel formants
+  scream(x, z, pitch = 1) {
+    if (!this.ready) return;
+    const { level, pan } = this.where(x, z, 34);
+    if (level < 0.03) return;
+    const c = this.ctx;
+    const t = c.currentTime;
+    const dur = 0.55 + Math.random() * 0.35;
+    const f0 = 380 * pitch;
+    const o = c.createOscillator();
+    o.type = 'sawtooth';
+    o.frequency.setValueAtTime(f0 * 0.85, t);
+    o.frequency.linearRampToValueAtTime(f0 * 1.25, t + 0.12);
+    o.frequency.linearRampToValueAtTime(f0 * 0.9, t + dur);
+    const vib = c.createOscillator();
+    vib.frequency.value = 7;
+    const amt = c.createGain();
+    amt.gain.value = f0 * 0.03;
+    vib.connect(amt).connect(o.frequency);
+    const g = c.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.09 * level, t + 0.05);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    g.connect(this.out(1, pan));
+    for (const [freq, q] of [[900, 5], [1500, 7], [2600, 9]]) {
+      const f = c.createBiquadFilter();
+      f.type = 'bandpass';
+      f.frequency.value = freq * (0.9 + pitch * 0.1);
+      f.Q.value = q;
+      o.connect(f).connect(g);
+    }
+    o.start(t);
+    vib.start(t);
+    o.stop(t + dur + 0.05);
+    vib.stop(t + dur + 0.05);
+  }
+
+  // calling in the airstrike: two radio chirps and some static
+  radio() {
+    if (!this.ready) return;
+    this.tone({ dur: 0.08, type: 'square', from: 1200, level: 0.05 });
+    this.tone({ at: 0.12, dur: 0.08, type: 'square', from: 1600, level: 0.05 });
+    this.burst({ at: 0.2, dur: 0.5, type: 'bandpass', freq: 2000, q: 1.5, level: 0.05 });
+  }
+
+  // a jet screaming low overhead
+  flyover() {
+    if (!this.ready) return;
+    this.burst({ dur: 1.8, type: 'bandpass', freq: 500, sweep: 2600, q: 0.6, level: 0.3, attack: 0.7 });
+    this.burst({ at: 0.6, dur: 1.4, type: 'lowpass', freq: 900, sweep: 200, level: 0.25, attack: 0.1 });
+  }
+
+  /* ------------------------------------------------ music */
+
+  // Start fetching a track now, so it's ready the moment it's wanted. A
+  // missing file just means no music.
+  preload(url) {
+    this.fetches ??= new Map();
+    if (!this.fetches.has(url)) {
+      this.fetches.set(url, fetch(url).then((r) => (r.ok ? r.arrayBuffer() : null)).catch(() => null));
+    }
+  }
+
+  async decoded(url) {
+    this.preload(url);
+    this.buffers ??= new Map();
+    if (!this.buffers.has(url)) {
+      this.buffers.set(url, this.fetches.get(url).then((data) => (data ? this.ctx.decodeAudioData(data) : null)).catch(() => null));
+    }
+    return this.buffers.get(url);
+  }
+
+  // Play a track from the top, cutting off any that's playing.
+  async play(url) {
+    if (!this.ctx) return;
+    const ask = (this.asked = {});
+    const buffer = await this.decoded(url);
+    if (!buffer || this.asked !== ask) return;
+    this.stopMusic(0.08);
+    const src = this.ctx.createBufferSource();
+    src.buffer = buffer;
+    const gain = this.ctx.createGain();
+    src.connect(gain).connect(this.music);
+    src.start();
+    const track = { src, gain };
+    src.onended = () => {
+      if (this.track === track) this.track = null;
+    };
+    this.track = track;
+  }
+
+  // Fade the music out over `fade` seconds. A track still loading won't start.
+  stopMusic(fade = 1.2) {
+    this.asked = null;
+    const track = this.track;
+    if (!track) return;
+    this.track = null;
+    const now = this.ctx.currentTime;
+    track.gain.gain.setTargetAtTime(0, now, fade / 4);
+    track.src.stop(now + fade);
+  }
+
   /* ------------------------------------------------ every frame */
 
   // s: { camera, mode, walking, running, surface, car, boosting, plane, jetpack,
@@ -412,7 +606,7 @@ export class Sound {
 
     // the plane: a roar that opens up with speed; the robot's jetpack hiss
     const jet = s.plane;
-    set(this.jet.gain.gain, jet ? 0.06 + Math.min(0.12, jet.speed * 0.0016) : 0, 0.3);
+    set(this.jet.gain.gain, (jet ? 0.06 + Math.min(0.12, jet.speed * 0.0016) : 0) * (this.track ? 0.45 : 1), 0.3);
     set(this.jet.filter.frequency, jet ? 350 + jet.speed * 9 : 400, 0.3);
     set(this.jetpack.gain.gain, s.jetpack ? 0.07 : 0, 0.15);
 
@@ -440,8 +634,9 @@ export class Sound {
       }
     }
 
-    // zombie mode: a drone, groans, thunder after each flash
+    // zombie mode: a drone, groans, thunder after each flash, far-off sirens
     set(this.drone.gain.gain, (s.mood ?? 0) * 0.05, 0.6);
+    set(this.siren.gain.gain, s.sirens ? 0.018 * (0.6 + 0.4 * Math.sin(t * 0.13)) : 0, 1.5);
     if (s.bolt > 0.95 && this.lastBolt < 0.5) this.thunder();
     this.lastBolt = s.bolt;
     if (s.zombies?.length) {

@@ -52,6 +52,11 @@ export class Car {
     this.nitro = 1; // tank, 0…1
     this.boosting = false;
     this.flames = null;
+    // zombie mode: zombies hanging on slow it down (drag 0…1); enough of them
+    // stall it; a car that burnt out stays a wreck until the mode ends
+    this.drag = 0;
+    this.stalled = false;
+    this.wrecked = false;
     this.sync();
   }
 
@@ -88,12 +93,14 @@ export class Car {
 
   // You at the wheel: ↑/W go, ↓/S brake then reverse, ←/→ steer, Shift faster, Space handbrake.
   drive(dt, keys) {
-    const f = keys.forward;
-    // nitro: hold N for a shove in the back, while the tank lasts
+    const f = this.stalled ? 0 : keys.forward;
+    // nitro: hold N for a shove in the back, while the tank lasts (even
+    // stalled: it's how you shake off zombies hanging on)
     this.boosting = Boolean(keys.nitro) && this.nitro > 0.01 && f > -0.1 && !keys.brake && this.v > -0.5;
     if (this.boosting) this.nitro = Math.max(0, this.nitro - dt / NITRO_SECONDS);
     else this.nitro = Math.min(1, this.nitro + dt / NITRO_REFILL);
-    const top = this.boosting ? NITRO_TOP : keys.run ? 22 : 15;
+    const top = (this.boosting ? NITRO_TOP : keys.run ? 22 : 15) * (1 - this.drag);
+    if (this.stalled) this.v -= Math.sign(this.v) * Math.min(Math.abs(this.v), 9 * dt);
     if (this.boosting) this.v = Math.max(this.v, Math.min(NITRO_TOP, this.v + 22 * dt));
     else if (f > 0.1) this.v += (this.v < 0 ? 16 : 8) * f * dt;
     else if (f < -0.1) this.v -= (this.v > 0 ? 16 : 6) * -f * dt;
@@ -166,7 +173,8 @@ export class Car {
     const alpha = wrap(Math.atan2(target.x - this.x, target.z - this.z) - this.h);
     const steer = MathUtils.clamp(Math.atan2(2 * WHEELBASE * Math.sin(alpha), look), -0.6, 0.6);
     this.steer += (steer - this.steer) * Math.min(1, dt * 6);
-    let want = Math.min(this.cruise ?? 13, 3 + 11 * (1 - Math.abs(this.steer) / 0.6));
+    let want = Math.min(this.cruise ?? 13, 3 + 11 * (1 - Math.abs(this.steer) / 0.6)) * (1 - this.drag);
+    if (this.stalled) want = 0;
     want = Math.min(want, Math.sqrt(2 * 5 * Math.max(0, remain - 0.6)));
     if (Math.abs(alpha) > 1.6) want = Math.min(want, 3); // turning round
     this.v += MathUtils.clamp(want - this.v, -9 * dt, 5 * dt);

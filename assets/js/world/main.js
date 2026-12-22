@@ -17,11 +17,15 @@ import { Keys, CameraRig, Stick } from './controls.js';
 import { Stations, onDubaiSide } from './stations.js';
 import { Aircraft } from './aircraft.js';
 import { Rescuer } from './rescuer.js';
+import { loadSuit, localRescuerWanted } from './suit.js';
 import { Car } from './vehicles.js';
 import { UI } from './ui.js';
 import { NavGrid } from './nav.js';
 import { DayNight, lineRoads } from './daynight.js';
 import { Apocalypse } from './zombies.js';
+import { LEVELS, WEAPONS } from './levels.js';
+import { Effects } from './fx.js';
+import { Arsenal } from './arsenal.js';
 import { Bubbles } from './bubbles.js';
 import { Sound } from './sound.js';
 import { roadClearance } from './roads.js';
@@ -137,7 +141,12 @@ async function start() {
       sound.setMuted(!sound.muted);
       ui.muted(sound.muted);
     },
-    onZombie: (action) => (action === 'punch' ? apocalypse.punch() : toggleZombies()),
+    onZombie: (action) => {
+      if (action === 'attack') arsenal.attack();
+      else if (action === 'level') chooseLevel();
+      else if (action === 'end') toggleZombies();
+      else if (action.startsWith('w')) arsenal.select(Number(action.slice(1)));
+    },
   });
 
   await fontsReady();
@@ -273,14 +282,27 @@ async function start() {
   stations.onBoard = board;
 
   /* ------------------------------------------------ the secret: zombies */
-  // Press H five times (or click Hadi five times) to start it, and again to end it.
+  // Press H five times (or click Hadi five times) to start it, pick a level,
+  // and press H five times again to end it.
   const bubbles = new Bubbles(scene);
-  const apocalypse = new Apocalypse({ scene, world, nav, player, ui, dayNight, bubbles, desk: refs.desk });
+  const fx = new Effects(scene, world);
+  const apocalypse = new Apocalypse({
+    scene, world, nav, player, ui, dayNight, bubbles, fx, desk: refs.desk, crowd: refs.crowd, phone: coarse,
+  });
+  const arsenal = new Arsenal({ scene, world, player, fx, bubbles });
+  arsenal.sfx = sound;
+  arsenal.zombies = apocalypse;
+  apocalypse.arsenal = arsenal;
   apocalypse.sfx = sound;
   refs.crowd.sfx = sound;
   for (const car of [carKerala, carDubai]) car.onBump = (v) => sound.thud(v);
   let zombieModel = null;
-  async function toggleZombies() {
+  const levelChoices = Object.values(LEVELS).map((L) => ({ label: L.name, note: L.note }));
+  async function pickLevel() {
+    const i = await ui.pick('Zombie apocalypse: pick a level', levelChoices);
+    return i === null ? null : Object.values(LEVELS)[i];
+  }
+  async function toggleZombies(levelId) {
     if (apocalypse.active) {
       apocalypse.stop();
       sound.sting(false);
@@ -289,6 +311,11 @@ async function start() {
       ui.toast('The sun comes up. The dead go back to sleep.');
       return;
     }
+    const level = LEVELS[levelId] ?? (await pickLevel());
+    if (!level) return;
+    await startZombies(level);
+  }
+  async function startZombies(level) {
     try {
       zombieModel ??= await loadOne('characters/character-zombie.glb');
     } catch (error) {
@@ -296,16 +323,26 @@ async function start() {
       return;
     }
     if (player.sitting) player.stand();
-    apocalypse.start(zombieModel, clips);
-    sound.sting(true);
-    stations.haunt(true);
-    refs.crowd.scare(true, bubbles);
+    const fresh = !apocalypse.active;
+    apocalypse.start(level, { model: zombieModel, clips, wreckModel: M.sedan });
+    if (fresh) {
+      sound.sting(true);
+      stations.haunt(true);
+      refs.crowd.scare(true);
+    }
     ui.card(null);
-    ui.toast(coarse ? 'Zombie apocalypse. Run!' : 'Zombie apocalypse. Run (Shift), punch (F), or find a car.');
+    const kit = level.weapons.map((id) => WEAPONS[id].name.toLowerCase()).join(', ');
+    ui.toast(coarse ? `${level.name}. Run! Your weapons are up top.` : `${level.name}. You've got: ${kit}. F attacks (hold it), 1–3 switch.`);
+  }
+  // a different level, without ending it
+  async function chooseLevel() {
+    const level = await pickLevel();
+    if (level && apocalypse.active) await startZombies(level);
   }
   // they got him: wake up at the last stop
   apocalypse.onCaught = async () => {
-    if (mode !== 'walk') return;
+    if (mode === 'fly') return;
+    if (vehicle) leaveVehicle();
     player.locked = true;
     await ui.fade(true);
     const stop = stations.stops[stations.current] ?? stations.stops[0];
@@ -314,6 +351,13 @@ async function start() {
     player.locked = false;
     await ui.fade(false);
     ui.toast(apocalypse.caughtLine());
+  };
+  // the car he was in has blown up: he's thrown clear, singed
+  apocalypse.onEject = (car) => {
+    if (vehicle !== car) return;
+    leaveVehicle();
+    apocalypse.bite(0, 0, 1, true);
+    if (apocalypse.hearts > 0) ui.toast('Your car blew up. You crawl out of the wreck, singed.');
   };
   // five presses (or clicks on him) within three seconds
   const knocks = [];
@@ -339,6 +383,10 @@ async function start() {
   const aircraft = new Aircraft({
     refs, world, rig, camera, player, ui, rescuer, reducedMotion,
     onMoved: refreshPlane,
+    // the rescuer's theme, if it has one
+    onRescue: (r) => r.music && sound.play(r.music),
+    // …which trails off as it lets go and flies away
+    onRescued: () => sound.stopMusic(5),
     onDisembark(airport) {
       mode = 'walk';
       stick.show(false);
@@ -353,6 +401,14 @@ async function start() {
       }
     },
   });
+  // On this machine only: a flying suit from assets/local/ takes over from
+  // the robot once it has loaded, with its own music.
+  if (localRescuerWanted()) {
+    loadSuit(scene).then((suit) => {
+      if (suit.music) sound.preload(suit.music);
+      if (!aircraft.rescuer.root.visible) aircraft.rescuer = suit;
+    }).catch(() => {});
+  }
 
   function board() {
     if (aircraft.busy || mode !== 'walk') return;
@@ -486,7 +542,7 @@ async function start() {
 
   // After a ride, a taxi goes back to its stand, or back into Dubai's traffic.
   function sendTaxiBack(taxi) {
-    if (vehicle === taxi) return;
+    if (vehicle === taxi || taxi.wrecked) return;
     const carPlanner = vehicleNav();
     if (taxi.fromLoop) {
       const loop = refs.loop;
@@ -528,10 +584,10 @@ async function start() {
     const d = (x, z) => Math.hypot(x - p.x, z - p.z);
     if (player.sitting) near.push({ d: 0, label: 'Stand up', act: () => player.stand() });
     for (const car of [carKerala, carDubai]) {
-      if (car.mode === 'parked' && d(car.x, car.z) < 3.8) near.push({ d: d(car.x, car.z), label: 'Drive the car', act: () => enterCar(car) });
+      if (car.mode === 'parked' && !car.wrecked && d(car.x, car.z) < 3.8) near.push({ d: d(car.x, car.z), label: 'Drive the car', act: () => enterCar(car) });
     }
     for (const taxi of [taxiKerala, taxiDubai, ...refs.traffic.filter((c) => c.kind === 'taxi')]) {
-      const free = taxi.mode === 'parked' || taxi.mode === 'loop';
+      const free = (taxi.mode === 'parked' || taxi.mode === 'loop') && !taxi.wrecked;
       if (free && d(taxi.x, taxi.z) < (taxi.mode === 'loop' ? 5 : 4.2)) near.push({ d: d(taxi.x, taxi.z), label: 'Take a taxi', act: () => takeTaxi(taxi) });
     }
     if (aircraft.at === 'kerala' && stations.active?.id === 'gate') near.push({ d: 1, label: 'Board the flight to Dubai', act: board });
@@ -617,7 +673,10 @@ async function start() {
     ui.muted(sound.muted);
   });
   keys.on('KeyH', knock);
-  keys.on('KeyF', () => mode === 'walk' && apocalypse.punch());
+  // zombie mode: F attacks (held, it keeps going: see the frame loop), Q or 1–3 switch weapons
+  keys.on('KeyF', () => mode === 'walk' && apocalypse.active && arsenal.attack());
+  keys.on('KeyQ', () => apocalypse.active && arsenal.next());
+  ['Digit1', 'Digit2', 'Digit3'].forEach((code, i) => keys.on(code, () => apocalypse.active && arsenal.select(i)));
 
   // a small ring where you tapped
   const ping = document.querySelector('[data-ping]');
@@ -707,6 +766,7 @@ async function start() {
 
   /* ------------------------------------------------ the loop */
 
+  const shakeBy = new Vector3();
   let last = performance.now();
   let t = 0;
   let hudTick = 0;
@@ -735,6 +795,8 @@ async function start() {
     refs.worker.update(dt);
     refs.crowd.update(dt, player.position);
     apocalypse.update(dt, { mode, vehicle });
+    if (apocalypse.active) arsenal.update(dt, { attacking: keys.attacking, onFoot: mode === 'walk' });
+    fx.update(dt);
     bubbles.update(dt);
     aircraft.update(dt, keys);
     if (mode === 'fly') player.root.position.copy(aircraft.position).y = 0;
@@ -745,6 +807,8 @@ async function start() {
     sound.flaps(refs.migrationBoard.update(now), boardAt.migration.x, boardAt.migration.z);
     frameCamera(dt);
     rig.update(dt, focus);
+    // explosions shake the camera
+    if (fx.shake && !reducedMotion) camera.position.add(shakeBy.set(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).multiplyScalar(fx.shake * 2));
     const subject = mode === 'fly' ? aircraft.position : player.position;
     foliageFocus.value.copy(subject).y += 1.2;
     sky.update(camera);
@@ -757,7 +821,7 @@ async function start() {
       car: mode === 'drive' || mode === 'taxi' ? vehicle : null,
       boosting: Boolean(vehicle?.boosting),
       plane: aircraft.mode !== 'parked' ? { speed: aircraft.v } : null,
-      jetpack: rescuer.root.visible,
+      jetpack: aircraft.rescuer.root.visible,
       altitude: mode === 'fly' ? aircraft.position.y : 0,
       night: dayNight.night,
       mood: dayNight.mood,
@@ -765,6 +829,7 @@ async function start() {
       kerala: !onDubaiSide(subject.z),
       crowd: { x: 0, z: -381, scared: refs.crowd.scared },
       zombies: apocalypse.active ? nearZombies() : null,
+      sirens: apocalypse.active && apocalypse.level.booms > 0,
     });
     lights.follow(subject);
     ui.place(camera, stations.stops, player.position, mode === 'fly');
@@ -776,16 +841,20 @@ async function start() {
     window.__w = {
       rig, player, camera, stations, aircraft, jumpTo, renderer, scene, world, nav, walkTo,
       vehicleNav, carKerala, carDubai, taxiKerala, taxiDubai, takeTaxi, enterCar, leaveVehicle, rideTo,
-      board, keys, dayNight, sitOn, apocalypse, toggleZombies, sound, get mode() { return mode; }, get vehicle() { return vehicle; },
+      board, keys, dayNight, sitOn, apocalypse, toggleZombies, sound, fx, arsenal, LEVELS, get mode() { return mode; }, get vehicle() { return vehicle; },
     };
   }
   ui.ready();
   ui.muted(sound.muted);
   ui.card(stations.stops[0]);
-  if (new URLSearchParams(location.search).has('zombies')) toggleZombies();
+  // ?zombies=kids|men|legends starts it straight away (?zombies alone asks)
+  if (new URLSearchParams(location.search).has('zombies')) toggleZombies(new URLSearchParams(location.search).get('zombies'));
   // the Dubai crowd's models come down in the background
   loadLater()
-    .then((L) => refs.crowd.populate([L.maleA, L.femaleA, M.femaleB, L.maleG, L.femaleC, L.maleB, M.worker, L.maleE], clips, { few: coarse }))
+    .then((L) => {
+      refs.crowd.populate([L.maleA, L.femaleA, M.femaleB, L.maleG, L.femaleC, L.maleB, M.worker, L.maleE], clips, { few: coarse });
+      apocalypse.adoptCrowd(); // the zombies came first: the crowd joins the panic now
+    })
     .catch((error) => console.warn('Crowd models failed to load', error));
   return null;
 }

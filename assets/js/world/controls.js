@@ -27,6 +27,7 @@ export class Keys {
       }
       if (e.code === 'Space') this.held.add('brake');
       if (e.code === 'KeyN') this.held.add('nitro'); // held for nitro while driving
+      if (e.code === 'KeyF') this.held.add('attack'); // held to keep attacking (zombie mode)
       const fn = this.handlers.get(e.code);
       if (fn && this.enabled && !e.repeat) {
         e.preventDefault();
@@ -38,6 +39,7 @@ export class Keys {
       if (e.code.startsWith('Shift')) this.held.delete('run');
       if (e.code === 'Space') this.held.delete('brake');
       if (e.code === 'KeyN') this.held.delete('nitro');
+      if (e.code === 'KeyF') this.held.delete('attack');
     });
     window.addEventListener('blur', () => this.held.clear());
   }
@@ -54,6 +56,10 @@ export class Keys {
   get strafe() {
     const k = (this.held.has('right') ? 1 : 0) - (this.held.has('left') ? 1 : 0);
     return k || (Math.abs(this.stick.x) > 0.15 ? this.stick.x : 0);
+  }
+
+  get attacking() {
+    return this.held.has('attack');
   }
 
   get nitro() {

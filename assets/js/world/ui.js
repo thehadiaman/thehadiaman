@@ -44,6 +44,11 @@ export class UI {
       if (b) onZombie?.(b.dataset.zact);
     });
     this.biteEl = $('[data-bite]');
+    this.infectEl = $('[data-infect]');
+    this.attackEl = $('[data-zattack]');
+    this.attackEl.addEventListener('click', () => onZombie?.('attack'));
+    this.weaponsEl = this.zombieEl.querySelector('[data-zweapons]');
+    this.shownWeapons = '';
     // the clock: shows the world's time, and swaps day for night
     this.timeEl = $('[data-time]');
     this.timeText = this.timeEl.querySelector('[data-time-text]');
@@ -189,15 +194,43 @@ export class UI {
   }
 
   // The flight panel. state: { mode, dest, alt, speed, onGround, banner } or null to hide.
-  // The zombie panel: lives and knock-downs. null hides it.
+  // The zombie panel: level, lives, knock-downs and weapons. null hides it.
   zombie(state) {
     this.zombieEl.hidden = !state;
-    if (!state) return;
+    this.attackEl.hidden = !state;
+    if (!state) {
+      this.shownWeapons = '';
+      return;
+    }
+    this.zombieEl.querySelector('[data-zlevel]').textContent = state.level ?? '';
     const hearts = this.zombieEl.querySelector('[data-zhearts]');
     if (hearts.childElementCount !== state.max) hearts.replaceChildren(...Array.from({ length: state.max }, () => document.createElement('i')));
     [...hearts.children].forEach((h, i) => h.classList.toggle('is-lost', i >= state.hearts));
     hearts.setAttribute('aria-label', `${state.hearts} of ${state.max} lives`);
     this.zombieEl.querySelector('[data-zdowned]').textContent = String(state.downed);
+    // one button per weapon, built when the set changes
+    const ids = state.weapons.map((w) => w.id).join();
+    if (ids !== this.shownWeapons) {
+      this.shownWeapons = ids;
+      this.weaponsEl.replaceChildren(...state.weapons.map((w, i) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.dataset.zact = `w${i}`;
+        b.innerHTML = `<kbd>${i + 1}</kbd> ${w.name}`;
+        return b;
+      }));
+    }
+    state.weapons.forEach((w, i) => {
+      const b = this.weaponsEl.children[i];
+      b.classList.toggle('is-on', w.on);
+      b.setAttribute('aria-pressed', String(w.on));
+      b.style.setProperty('--ready', w.ready.toFixed(2));
+    });
+  }
+
+  // Poisoned by bites: the screen goes green at the edges. 0…1.
+  infect(level) {
+    this.infectEl.style.opacity = String(Math.min(1, level * 1.4));
   }
 
   muted(on) {
@@ -288,11 +321,17 @@ export class UI {
       };
       const onKey = (e) => e.key === 'Escape' && done(null);
       window.addEventListener('keydown', onKey);
-      options.forEach((name, i) => {
+      // options: names, or { label, note } for a line of explanation under each
+      options.forEach((option, i) => {
         const li = document.createElement('li');
         const b = document.createElement('button');
         b.type = 'button';
-        b.textContent = name;
+        b.textContent = option.label ?? option;
+        if (option.note) {
+          const note = document.createElement('small');
+          note.textContent = option.note;
+          b.append(note);
+        }
         b.addEventListener('click', () => done(i));
         li.append(b);
         list.append(li);

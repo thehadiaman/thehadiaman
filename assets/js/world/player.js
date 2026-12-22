@@ -31,6 +31,11 @@ export class Player {
     this.onStuck = null;
     this.faceTo = null; // a direction to turn to once standing still
     this.time = 0;
+    this.pace = 1; // slowed down (a zombie bite) below 1
+    this.holding = false; // something in his right hand: a different idle
+    this.aimUntil = 0; // arms up, pointing a weapon
+    this.aimBoth = false;
+    this.arms = { l: actor.bone('arm-left'), r: actor.bone('arm-right') };
     // Hadi as an obstacle for cars (only while he's on foot)
     this.body = {
       hits: (x, z, r) => this.root.visible && !this.locked
@@ -119,12 +124,31 @@ export class Player {
     this.actor.play('idle', { fade: 0.3 });
   }
 
-  // A right hook (zombie mode). Stops him for a moment while it lands.
-  punch() {
+  get idleName() {
+    return this.holding ? 'holding-right' : 'idle';
+  }
+
+  // A swing of the right arm (zombie mode): a punch, a bat, a throw. Stops
+  // him for a moment while it lands.
+  swing(speed = 1.5) {
     if (this.sitting || this.locked || this.airborne) return false;
-    this.actor.play('attack-melee-right', { once: true, then: 'idle', fade: 0.06, speed: 1.5 });
-    this.busyUntil = this.time + 0.35;
+    this.actor.play('attack-melee-right', { once: true, then: this.idleName, fade: 0.06, speed });
+    this.busyUntil = this.time + 0.5 / speed;
     return true;
+  }
+
+  // Point a weapon for a moment (with both hands for the long ones). He can
+  // keep running while he does.
+  aim(both = false) {
+    this.aimUntil = this.time + 0.4;
+    this.aimBoth = both;
+  }
+
+  // Talk into a radio.
+  call() {
+    if (this.sitting || this.locked || this.airborne) return;
+    this.actor.play('interact-right', { once: true, then: this.idleName, fade: 0.1, speed: 1.4 });
+    this.busyUntil = this.time + 0.35;
   }
 
   jump() {
@@ -177,7 +201,7 @@ export class Player {
     }
 
     const len = Math.hypot(dx, dz);
-    const want = len > 0.01 && this.time >= this.busyUntil ? (run ? RUN : WALK) : 0;
+    const want = len > 0.01 && this.time >= this.busyUntil ? (run ? RUN : WALK) * this.pace : 0;
     this.speed += (want - this.speed) * Math.min(1, dt * 9);
     let faceX = dx;
     let faceZ = dz;
@@ -229,9 +253,15 @@ export class Player {
     if (!this.sitting && !this.airborne && this.time >= this.busyUntil) {
       if (this.speed > 6) this.actor.play('sprint', { speed: this.speed / RUN });
       else if (this.speed > 0.4) this.actor.play('walk', { speed: Math.max(0.6, this.speed / WALK) });
-      else this.actor.play('idle');
+      else this.actor.play(this.idleName);
     }
     this.actor.update(dt);
+    // arms forward, after the clip has had its say: in this rig turning an
+    // arm about y swings it to the front
+    if (this.time < this.aimUntil) {
+      this.arms.r?.rotation.set(0, 1.45, -0.12);
+      if (this.aimBoth) this.arms.l?.rotation.set(0, -1.15, 0.15);
+    }
   }
 
   // Take one step, bending around whatever is in the way (palms, posts, a car).
