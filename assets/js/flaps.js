@@ -16,6 +16,7 @@ import {
   MeshStandardMaterial, CanvasTexture, SRGBColorSpace, LinearMipmapLinearFilter,
   Matrix4, Vector2,
 } from '../vendor/three.min.js';
+import { PLANE_PATH } from './content.js';
 
 // Character drum, in the order the cards turn. '>' is printed as an arrow.
 export const DRUM = ' ABCDEFGHIJKLMNOPQRSTUVWXYZ>0123456789.,:-/@&';
@@ -138,10 +139,7 @@ function drawArrow(ctx, cx, cy, width, height, stem) {
   ctx.restore();
 }
 
-// Airport pictogram: a plane seen from above, pointing up in a 100 × 100 box.
-const PLANE_PATH =
-  'M50 4C54 4 56 9 56 14V38L94 58V66L56 56V80L68 88V94L50 89L32 94V88L44 80V56L6 66V58L44 38V14C44 9 46 4 50 4Z';
-
+// Airport pictogram (PLANE_PATH in content.js), turned to `degrees`.
 export function drawPlane(ctx, cx, cy, size, degrees) {
   ctx.save();
   ctx.translate(cx, cy);

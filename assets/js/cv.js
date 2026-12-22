@@ -1,4 +1,6 @@
-import { LAYOUTS, layoutFor, flightStatus, boardTitle, dubaiClock, dubaiDate, DEPARTURE } from './content.js';
+import {
+  LAYOUTS, PLANE_PATH, flightStatus, boardTitle, dubaiClock, dubaiDate, DEPARTURE,
+} from './content.js';
 
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -11,49 +13,92 @@ if (dubaiDate() > DEPARTURE) {
 
 /* ------------------------------------------------------------ departure board */
 
-// Plain HTML version of the board, used when WebGL is unavailable.
-function flatBoard(host) {
-  const L = LAYOUTS[layoutFor(host.clientWidth || window.innerWidth)];
+// Two boards say the same thing. The WebGL one (board.js, flaps.js, three.min.js)
+// is for wide screens with a mouse. Everyone else gets the flat HTML one, and
+// none of those three files is requested. The inline script in <head> makes the
+// same choice before first paint and marks it with `flat` on <html>, so the CSS
+// can reserve the right space. Keep its query in step with FLAT_QUERY.
+const FLAT_QUERY = '(max-width: 719.98px), (pointer: coarse), (prefers-reduced-motion: reduce)';
+const wantsFlat = () => matchMedia(FLAT_QUERY).matches || navigator.connection?.saveData === true;
+
+const root = document.documentElement;
+const host = document.querySelector('[data-board]');
+const caption = document.querySelector('[data-board-caption]');
+const SVG_NS = 'http://www.w3.org/2000/svg';
+let flatTimer = 0;
+
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  node.className = className;
+  if (text) node.textContent = text;
+  return node;
+}
+
+function icon(viewBox, d, turn = 0) {
+  const svg = document.createElementNS(SVG_NS, 'svg');
+  svg.setAttribute('viewBox', viewBox);
+  svg.setAttribute('focusable', 'false');
+  const path = document.createElementNS(SVG_NS, 'path');
+  path.setAttribute('d', d);
+  if (turn) path.setAttribute('transform', `rotate(${turn} 50 50)`);
+  svg.append(path);
+  return svg;
+}
+
+// The stylesheet decides which layout fits (--layout on .board), because it
+// has to reserve the board's height before this script runs.
+const flatLayout = () => getComputedStyle(host).getPropertyValue('--layout').trim() || 'wide';
+
+// The flat board: the same housing, cards, remarks flap and Dubai clock as the
+// WebGL board, in plain HTML. It is decoration, like the canvas: the <h1> above
+// it carries the name for screen readers.
+function flatBoard() {
+  const key = flatLayout();
+  const L = LAYOUTS[key];
   const status = flightStatus();
   const statusFrom = L.cols - L.status.span;
-  const board = document.createElement('div');
-  board.className = 'flat-board';
+
+  const board = el('div', 'flat-board');
+  board.setAttribute('aria-hidden', 'true');
+  board.dataset.layout = key;
   board.style.setProperty('--cols', L.cols);
+  board.style.setProperty('--rows', L.lines.length);
 
-  const head = document.createElement('div');
-  head.className = 'flat-board__head';
-  const title = document.createElement('span');
-  title.textContent = boardTitle(status);
-  const clock = document.createElement('span');
-  clock.textContent = `Dubai ${dubaiClock()}`;
+  const title = el('span', 'flat-board__title');
+  title.append(icon('0 0 100 100', PLANE_PATH, status === 'LANDED' ? 135 : 45), boardTitle(status));
+  const clock = el('span', 'flat-board__clock');
+  clock.append(el('span', 'flat-board__city', 'Dubai'));
+  for (const digit of dubaiClock()) clock.append(el('span', 'flat-board__digit', digit));
+  const head = el('div', 'flat-board__head');
   head.append(title, clock);
-  board.append(head);
 
+  const cards = el('div', 'flat-board__cards');
   L.lines.forEach((line, r) => {
     for (let c = 0; c < L.cols; c++) {
       if (r === L.status.row && c === statusFrom) {
-        const remark = document.createElement('span');
-        remark.className = 'flat-board__status';
+        const remark = el('span', 'flat-board__status', status);
         remark.style.gridColumn = `span ${L.status.span}`;
-        remark.textContent = status;
-        board.append(remark);
+        cards.append(remark);
       }
       if (r === L.status.row && c >= statusFrom) continue;
-      const cell = document.createElement('span');
-      cell.className = 'flat-board__cell';
       const ch = line[c] ?? ' ';
-      cell.textContent = ch === '>' ? '→' : ch;
-      board.append(cell);
+      const card = el('span', 'flat-board__card', ch === '>' ? '' : ch.trim());
+      if (ch === '>') card.append(icon('0 0 24 24', 'M1 12h17.5M11.5 3l9 9-9 9'));
+      cards.append(card);
     }
   });
 
+  board.append(head, cards);
   host.replaceChildren(board);
-  host.style.aspectRatio = 'auto';
-  host.classList.add('is-flat', 'is-ready');
-}
+  host.style.aspectRatio = ''; // the WebGL board sets its own; the stylesheet has this one
+  host.classList.remove('is-ready');
+  root.classList.add('flat');
+  if (caption) caption.hidden = true;
 
-const host = document.querySelector('[data-board]');
-const caption = document.querySelector('[data-board-caption]');
+  // redraw on the minute, for the clock and for the day the status changes
+  clearTimeout(flatTimer);
+  flatTimer = setTimeout(flatBoard, 60000 - (Date.now() % 60000) + 50);
+}
 
 function wireSound(board) {
   if (!caption || reducedMotion) return;
@@ -68,22 +113,42 @@ function wireSound(board) {
   });
 }
 
-if (host) {
+let webglFailed = false;
+
+function webglBoard() {
+  const fallBack = () => {
+    webglFailed = true;
+    flatBoard();
+  };
+  clearTimeout(flatTimer);
+  host.replaceChildren();
+  root.classList.remove('flat');
+  // three.min.js is the big file: ask for it alongside board.js, not after it
+  import('../vendor/three.min.js').catch(() => {});
   import('./board.js')
-    .then(({ mountBoard }) =>
-      mountBoard(host, {
-        reducedMotion,
-        onLost: () => {
-          if (caption) caption.hidden = true;
-          flatBoard(host);
-        },
-      }),
-    )
-    .then((board) => (board ? wireSound(board) : flatBoard(host)))
+    .then(({ mountBoard }) => mountBoard(host, { reducedMotion, onLost: fallBack }))
+    .then((board) => (board ? wireSound(board) : fallBack()))
     .catch((error) => {
       console.warn('Departure board: using the plain HTML version.', error);
-      flatBoard(host);
+      fallBack();
     });
+}
+
+if (host) {
+  if (root.classList.contains('flat') || wantsFlat()) {
+    flatBoard();
+  } else {
+    // after first paint, so the board never holds up the text
+    requestAnimationFrame(() => setTimeout(webglBoard));
+  }
+
+  // The WebGL board looks after its own resizing. The flat one changes layout
+  // when a phone is turned, and gives way when a desktop window is made wide.
+  addEventListener('resize', () => {
+    if (!root.classList.contains('flat')) return;
+    if (!wantsFlat() && !webglFailed) webglBoard();
+    else if (host.firstElementChild?.dataset.layout !== flatLayout()) flatBoard();
+  });
 }
 
 /* ------------------------------------------------------------ search race */

@@ -197,6 +197,7 @@ a:hover { color: var(--cobalt-dark); text-decoration-thickness: 2px; }
 /* The canvas includes room around the housing for the tilt and the shadow,
    so it reaches past the column to line the housing up with the text. */
 .board {
+  --layout: wide; /* which layout of content.js fits; the flat board reads it */
   display: none;
   position: relative;
   aspect-ratio: 30.78 / 8.44;
@@ -218,7 +219,7 @@ a:hover { color: var(--cobalt-dark); text-decoration-thickness: 2px; }
 .board.is-ready canvas { opacity: 1; }
 
 @media (max-width: 610px) {
-  .board { aspect-ratio: 18.08 / 10.99; margin-inline: -3.24%; }
+  .board { --layout: narrow; aspect-ratio: 18.08 / 10.99; margin-inline: -3.24%; }
   .board-caption { margin-top: -3.5%; }
 }
 
@@ -239,6 +240,8 @@ a:hover { color: var(--cobalt-dark); text-decoration-thickness: 2px; }
   font: 400 0.875rem/1.5 var(--sans);
 }
 .board-caption[hidden] { display: none; }
+/* While the WebGL board loads, the caption's line is held open so nothing moves when it appears. */
+.js:not(.flat) .board-caption[hidden] { display: flex; visibility: hidden; }
 
 .sound {
   display: inline-flex;
@@ -369,7 +372,7 @@ a:hover { color: var(--cobalt-dark); text-decoration-thickness: 2px; }
   font-weight: 500;
   letter-spacing: 0.02em;
 }
-.figure__before { color: #8a8d93; }
+.figure__before { color: #666970; }
 .figure__arrow { width: 0.5em; height: 0.5em; fill: var(--cobalt); }
 
 .result__text { max-width: 62ch; }
@@ -609,46 +612,126 @@ a:hover { color: var(--cobalt-dark); text-decoration-thickness: 2px; }
 .footer__inner p:last-child { max-width: 62ch; }
 .footer a { color: inherit; }
 
-/* ---------------------------------------------------------------- flat board (no WebGL) */
+/* ---------------------------------------------------------------- flat board */
 
-.board.is-flat { margin-inline: 0; }
+/* The HTML board, for narrow screens, touch, reduced motion, Save-Data and
+   browsers without WebGL. `flat` is on <html> before first paint, so the
+   housing's space is reserved before cv.js fills it. Sizes are in board units,
+   the ones board.js uses: a column is 1 unit wide, and --bw × --bh is the
+   housing (28 columns × 3 rows here, 16 × 5 on narrow screens). */
+.flat .board {
+  --bw: 28.98;
+  --bh: 6.64;
+  aspect-ratio: var(--bw) / var(--bh);
+  margin-inline: 0;
+  container-type: inline-size;
+}
+@media (max-width: 610px) {
+  .flat .board { --bw: 16.98; --bh: 9.64; }
+}
 
 .flat-board {
+  /* one board unit; the first line is for browsers without container units */
+  --u: calc(min(100vw - 2 * var(--gutter), var(--max)) / var(--bw));
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: calc(1.2 * var(--u)) minmax(0, 1fr);
+  padding: calc(0.12 * var(--u)) calc(0.18 * var(--u));
+  border: solid var(--board);
+  border-width: calc(0.43 * var(--u)) calc(0.37 * var(--u));
+  border-radius: calc(0.32 * var(--u));
+  background: #08090b;
+  box-shadow: 0 calc(0.5 * var(--u)) calc(0.8 * var(--u)) calc(-0.35 * var(--u)) rgba(0, 0, 0, 0.5);
+  color: #efe9dc;
+  font: 600 calc(1.15 * var(--u))/1 var(--cond);
+  text-transform: uppercase;
+  -webkit-user-select: none;
+  user-select: none;
+}
+@supports (width: 1cqw) {
+  .flat-board { --u: calc(100cqw / var(--bw)); }
+}
+
+.flat-board__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #bdb6a7;
+  font-size: max(0.6875rem, calc(0.43 * var(--u)));
+  letter-spacing: 0.14em;
+}
+.flat-board__title,
+.flat-board__clock { display: flex; align-items: center; }
+.flat-board__title svg {
+  width: 1.2em;
+  height: 1.2em;
+  margin-right: 0.4em;
+  fill: currentColor;
+}
+.flat-board__city { margin-right: 0.7em; font-size: 0.74em; }
+.flat-board__digit {
+  width: calc(0.49 * var(--u));
+  height: calc(0.75 * var(--u));
+  margin-left: calc(0.07 * var(--u));
+  color: #efe9dc;
+  font-size: calc(0.64 * var(--u));
+  letter-spacing: 0;
+}
+
+.flat-board__cards {
   display: grid;
   grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
-  gap: clamp(2px, 0.35vw, 5px);
-  padding: clamp(10px, 1.6vw, 20px);
-  border-radius: 8px;
-  background: var(--board);
-  box-shadow: 0 16px 32px -20px rgba(0, 0, 0, 0.7);
+  grid-template-rows: repeat(var(--rows), minmax(0, 1fr));
+  gap: calc(0.16 * var(--u)) calc(0.12 * var(--u));
 }
-.flat-board__head {
-  grid-column: 1 / -1;
-  display: flex;
-  justify-content: space-between;
-  padding: 0 2px clamp(6px, 1vw, 12px);
-  color: #bdb6a7;
-  font: 600 clamp(0.7rem, 1.2vw, 0.95rem)/1 var(--cond);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
-.flat-board__cell,
-.flat-board__status {
+
+/* A card: sheen on the upper half, shade at the hinge, and the hinge line
+   drawn over the letter, the way the two halves of a real flap cut it. */
+.flat-board__card,
+.flat-board__status,
+.flat-board__digit {
+  position: relative;
   display: grid;
   place-items: center;
-  border-radius: 3px;
-  color: #efe9dc;
-  font: 600 clamp(0.75rem, 2.5vw, 2rem)/1 var(--cond);
+  overflow: hidden;
+  border-radius: calc(0.07 * var(--u));
+  background: #222428 linear-gradient(
+    rgba(255, 255, 255, 0.06),
+    rgba(255, 255, 255, 0) 37.5%,
+    rgba(0, 0, 0, 0.32) 50%,
+    rgba(0, 0, 0, 0.42) 50%,
+    rgba(0, 0, 0, 0.04) 58%,
+    rgba(0, 0, 0, 0.16)
+  );
 }
-.flat-board__cell {
-  aspect-ratio: 0.66;
-  background: linear-gradient(#2a2c31 0 49.2%, #0b0c0e 49.2% 50.8%, #222428 50.8%);
+.flat-board__card::after,
+.flat-board__status::after,
+.flat-board__digit::after {
+  content: "";
+  position: absolute;
+  inset: 50% 0 auto;
+  height: max(1px, calc(0.03 * var(--u)));
+  background: #0b0c0e;
+  transform: translateY(-50%);
 }
+.flat-board__card svg {
+  width: 64%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 4.4; /* the letters' stem weight */
+}
+.flat-board__digit::after { opacity: 0.55; }
 .flat-board__status {
-  background: linear-gradient(#2a50cf 0 49.2%, #0b0c0e 49.2% 50.8%, #2448c9 50.8%);
+  background-color: #2448c9;
   color: #fff;
-  font-size: clamp(0.6rem, 1.3vw, 1rem);
-  letter-spacing: 0.1em;
+  font-size: calc(0.65 * var(--u));
+  letter-spacing: 0.12em;
+  text-indent: 0.12em;
+}
+
+@media (max-width: 610px) {
+  .flat-board__head { font-size: max(0.6875rem, calc(0.56 * var(--u))); }
 }
 
 /* ---------------------------------------------------------------- print */

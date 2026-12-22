@@ -23,9 +23,16 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="assets/fonts/barlow-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/barlow-condensed-600.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="modulepreload" href="assets/vendor/three.min.js">
 <link rel="stylesheet" href="assets/css/site.css">
-<script>document.documentElement.classList.add('js');</script>
+<script>
+// `flat` picks the HTML departure board over the WebGL one before first paint,
+// so its space is reserved. Keep the query in step with FLAT_QUERY in cv.js.
+(function (root) {
+  root.classList.add('js');
+  var c = navigator.connection;
+  if (matchMedia('(max-width: 719.98px), (pointer: coarse), (prefers-reduced-motion: reduce)').matches || (c && c.saveData)) root.classList.add('flat');
+})(document.documentElement);
+</script>
 <script type="module" src="assets/js/cv.js"></script>
 <script type="application/ld+json">
 {
@@ -318,7 +325,7 @@
 <footer class="footer">
   <div class="wrap footer__inner">
     <p>© 2026 Hadi Aman</p>
-    <p>Set in Barlow, and in B612 Mono, a typeface designed for Airbus cockpit displays. The departure board is drawn live with Three.js. <a href="https://github.com/thehadiaman/thehadiaman/tree/website">Source</a></p>
+    <p>Set in Barlow, and in B612 Mono, a typeface designed for Airbus cockpit displays. On wide screens the departure board is drawn live with Three.js. <a href="https://github.com/thehadiaman/thehadiaman/tree/website">Source</a></p>
   </div>
 </footer>
 </body>

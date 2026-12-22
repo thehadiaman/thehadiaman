@@ -1,4 +1,4 @@
-// What the departure board says. The 3D board and the flat fallback both read this file.
+// What the departure board says. The WebGL board and the flat HTML board both read this file.
 
 // Day Hadi lands in Dubai (Dubai time). The status flap and board title follow it:
 // before → ON TIME, on the day → BOARDING, after → LANDED (and the board becomes ARRIVALS).
@@ -26,6 +26,11 @@ export const LAYOUTS = {
 };
 
 export const layoutFor = (width) => (width < 600 ? 'narrow' : 'wide');
+
+// Airport pictogram next to the board title: a plane seen from above, pointing up
+// in a 100 × 100 box. The boards turn it 45° for departures and 135° for arrivals.
+export const PLANE_PATH =
+  'M50 4C54 4 56 9 56 14V38L94 58V66L56 56V80L68 88V94L50 89L32 94V88L44 80V56L6 66V58L44 38V14C44 9 46 4 50 4Z';
 
 export function dubaiDate(date = new Date()) {
   // en-CA formats as YYYY-MM-DD, which compares correctly as a string
