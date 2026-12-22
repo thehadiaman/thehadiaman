@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#f2e3c6">
+<title>Hadi Aman · Senior Full Stack Developer</title>
+<meta name="description" content="Walk from Kozhikode to Dubai through Hadi Aman's career, in 3D: senior full stack developer (TypeScript, Node.js, Angular, React, AWS) building flight booking and travel ERP software.">
+<meta name="author" content="Hadi Aman">
+<meta property="og:type" content="profile">
+<meta property="og:title" content="Hadi Aman · Senior Full Stack Developer">
+<meta property="og:description" content="A walk from Kozhikode to Dubai through my career, in 3D. Flight booking and travel ERP software.">
+<meta property="og:url" content="https://hadiaman.com/world/">
+<meta property="og:image" content="https://hadiaman.com/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/barlow-condensed-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="modulepreload" href="/assets/vendor/three.min.js">
+<link rel="stylesheet" href="/assets/css/world.css">
+<script type="module" src="/assets/js/world/main.js"></script>
+</head>
+<body>
+<a class="skip" href="/">Skip the 3D world: read the CV page</a>
+<h1 class="sr-only">Hadi Aman, Senior Full Stack Developer</h1>
+<p class="sr-only">An interactive 3D walk from Kozhikode to Dubai through Hadi Aman's career. Each stop opens a card with the details. Everything here is also on the <a href="/">CV page</a>.</p>
+
+<canvas class="world" data-world aria-hidden="true"></canvas>
+<div class="labels" data-labels></div>
+<div class="ping" data-ping aria-hidden="true"></div>
+
+<header class="hud">
+  <a class="hud__id" href="/">
+    <strong>Hadi Aman</strong>
+    <span>Senior Full Stack Developer · in Dubai until 5 Feb 2027</span>
+  </a>
+  <nav class="hud__links" aria-label="Contact">
+    <a class="hud__cta" href="mailto:hadiaman.official@gmail.com">Email me</a>
+    <a href="/assets/hadi-aman-cv.pdf">CV <span>PDF</span></a>
+    <a href="/">CV page</a>
+    <button type="button" class="hud__time" data-time title="Day or night (T)">
+      <svg class="hud__sun" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.6"/><path d="M10 1.8v2.6M10 15.6v2.6M1.8 10h2.6M15.6 10h2.6M4.2 4.2l1.8 1.8M14 14l1.8 1.8M4.2 15.8 6 14M14 6l1.8-1.8"/></svg>
+      <svg class="hud__moon" viewBox="0 0 20 20" aria-hidden="true"><path d="M15.6 12.6A6.6 6.6 0 0 1 7.4 4.4a6.6 6.6 0 1 0 8.2 8.2Z"/></svg>
+      <span data-time-text>09:30</span><span class="sr-only" data-time-label>, switch to night</span>
+    </button>
+    <button type="button" class="hud__sound" data-mute aria-pressed="false" title="Sound on/off (M)">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path class="hud__speaker" d="M3 7.5h3l4-3.5v12l-4-3.5H3z"/><path class="hud__waves" d="M13 7.2a4 4 0 0 1 0 5.6M15.4 5a7.2 7.2 0 0 1 0 10"/><path class="hud__x" d="M13 7.5l5 5M18 7.5l-5 5"/></svg>
+      <span class="sr-only" data-mute-label>Mute sound</span>
+    </button>
+    <button type="button" class="hud__help" data-help aria-expanded="false" aria-controls="help">?<span class="sr-only"> Controls</span></button>
+  </nav>
+</header>
+
+<section class="help" id="help" data-help-panel hidden aria-label="Controls">
+  <h2>Getting around</h2>
+  <dl>
+    <div><dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrows</dt><dd>walk</dd></div>
+    <div><dt><kbd>Shift</kbd></dt><dd>run</dd></div>
+    <div><dt>Click or tap the ground</dt><dd>walk there</dd></div>
+    <div><dt>Drag</dt><dd>look around (drag up to look at the sky)</dd></div>
+    <div><dt>Wheel or pinch</dt><dd>zoom</dd></div>
+    <div><dt><kbd>E</kbd></dt><dd>use (sit on a bench, drive, board the plane)</dd></div>
+    <div><dt><kbd>N</kbd></dt><dd>walk to the next stop</dd></div>
+    <div><dt><kbd>Space</kbd></dt><dd>jump</dd></div>
+    <div><dt><kbd>T</kbd> or the clock</dt><dd>day or night</dd></div>
+    <div><dt><kbd>M</kbd> or the speaker</dt><dd>sound on or off</dd></div>
+  </dl>
+  <p><strong>Cars and taxis.</strong> Walk up to the car outside home (or at Dubai arrivals) and press <kbd>E</kbd> to drive; hold <kbd>N</kbd> for nitro. At a taxi stand, or next to any taxi in Dubai, press <kbd>E</kbd> and pick where to go.</p>
+  <p><strong>The plane.</strong> It flies itself. Press an arrow key to take the controls, land gently on either runway, or hand back to autopilot. Fly into trouble and help arrives.</p>
+  <p>Or just press <strong>Next</strong> on each card and I’ll walk you through it.</p>
+  <p class="help__small">Prefer reading? <a href="/">The same CV is on the CV page.</a></p>
+  <p class="help__small">3D models by <a href="https://kenney.nl" target="_blank" rel="noopener">Kenney</a> (CC0). Built with Three.js.</p>
+  <button type="button">Got it</button>
+</section>
+
+<aside class="card" data-card hidden aria-live="polite"></aside>
+<div class="prompt" data-prompt hidden></div>
+
+<nav class="chapters" aria-label="Stops on the route">
+  <ol data-chapters></ol>
+</nav>
+
+<section class="flight" data-flight hidden aria-label="Flight">
+  <div class="flight__status">
+    <span class="flight__mode" data-fmode>Autopilot</span>
+    <span class="flight__route" data-froute></span>
+    <span class="flight__num"><b data-falt>0</b> m</span>
+    <span class="flight__num"><b data-fspd>0</b> km/h</span>
+  </div>
+  <p class="flight__banner" data-fbanner hidden></p>
+  <div class="flight__actions">
+    <button type="button" data-fly="control">Take the controls</button>
+    <button type="button" data-fly="auto-dubai">Autopilot to Dubai</button>
+    <button type="button" data-fly="auto-kerala">Autopilot to Kozhikode</button>
+    <button type="button" data-fly="skip">Skip to arrival</button>
+    <button type="button" class="flight__hold" data-hold="run">Faster</button>
+    <button type="button" class="flight__hold" data-hold="brake">Slower</button>
+  </div>
+  <p class="flight__help" data-fhelp></p>
+</section>
+
+<section class="drive" data-drive hidden aria-label="Driving">
+  <span class="drive__what" data-dwhat>Driving</span>
+  <span class="flight__num" data-dspeed-wrap><b data-dspeed>0</b> km/h</span>
+  <button type="button" class="nitro" data-dnitro data-hold="nitro" aria-label="Nitro (hold)"><kbd>N</kbd> Nitro <span class="nitro__tank"><i></i></span></button>
+  <button type="button" data-exit><kbd>E</kbd> Get out</button>
+  <p class="drive__help" data-dhelp>↑ go · ↓ brake, reverse · ← → steer · Shift faster · hold N nitro · Space handbrake</p>
+</section>
+
+<section class="picker" data-picker hidden aria-label="Choose a destination">
+  <h2 data-ptitle>Where to?</h2>
+  <ul data-plist></ul>
+  <button type="button" class="picker__cancel" data-pcancel>Cancel</button>
+</section>
+
+<div class="stick" data-stick hidden aria-hidden="true"><span></span></div>
+
+<section class="zombie" data-zombie hidden aria-label="Zombie apocalypse">
+  <strong class="zombie__title">Zombie apocalypse</strong>
+  <span class="zombie__hearts" data-zhearts aria-label="Lives"></span>
+  <span class="zombie__count"><b data-zdowned>0</b> knocked down</span>
+  <button type="button" class="zombie__punch" data-zact="punch"><kbd>F</kbd> Punch</button>
+  <button type="button" data-zact="end">End it</button>
+  <span class="zombie__help">Outrun them with <kbd>Shift</kbd>, punch with <kbd>F</kbd>, or drive through them. <kbd>H</kbd> ×5 ends it.</span>
+</section>
+<div class="bite" data-bite aria-hidden="true"></div>
+<div class="toast" data-toast role="status"></div>
+<div class="fade" data-fade></div>
+
+<div class="loader" data-loader>
+  <div class="loader__inner">
+    <p class="loader__name">Hadi Aman</p>
+    <p class="loader__role">Senior Full Stack Developer</p>
+    <div class="loader__bar"><span data-progress></span></div>
+    <p class="loader__status" data-loader-status>Loading the route from Kozhikode to Dubai… <span data-progress-text>0%</span></p>
+    <p class="loader__alt"><a href="/">Read the CV page instead</a></p>
+  </div>
+</div>
+
+<noscript>
+  <div class="noscript">
+    <p>This page is a 3D world and needs JavaScript. The same CV is on the <a href="/">CV page</a>.</p>
+  </div>
+</noscript>
+</body>
+</html>

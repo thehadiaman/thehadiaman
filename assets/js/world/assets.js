@@ -6,7 +6,8 @@ import {
   CanvasTexture, SRGBColorSpace, NearestFilter, cloneSkinned,
 } from '../../vendor/three.min.js';
 
-const BASE = 'assets/models/';
+// Found from this file, not from the page, so the world can live at any URL.
+const BASE = new URL('../../models/', import.meta.url).href;
 
 export const MODELS = {
   avatar: 'characters/character-male-f.glb',

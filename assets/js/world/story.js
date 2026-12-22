@@ -131,7 +131,7 @@ export const CHAPTERS = [
         <li><span>Phone</span> <a href="tel:+971506437057">+971 50 643 7057</a></li>
         <li><span>LinkedIn</span> <a href="https://www.linkedin.com/in/hadiaman" target="_blank" rel="noopener">linkedin.com/in/hadiaman</a></li>
         <li><span>GitHub</span> <a href="https://github.com/thehadiaman" target="_blank" rel="noopener">github.com/thehadiaman</a></li>
-        <li><span>CV</span> <a href="assets/hadi-aman-cv.pdf">PDF, 2 pages</a> · <a href="cv.html">plain page</a></li>
+        <li><span>CV</span> <a href="/assets/hadi-aman-cv.pdf">PDF, 2 pages</a> · <a href="/">CV page</a></li>
       </ul>`,
   },
 ];
