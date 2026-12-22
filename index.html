@@ -117,6 +117,52 @@
           </p>
           <p class="result__text">Sabre GDS takes around 14 seconds to answer a flight search, and its fares update in 15-minute windows. I cache Sabre’s responses in Redis for exactly that window, and cache the site’s configuration too. A search now comes back in 1.5 seconds.</p>
 
+          <figure class="diagram">
+            <figcaption class="diagram__head">The path of a search</figcaption>
+            <svg class="diagram__svg diagram__svg--narrow" viewBox="0 0 288 295" width="288" height="295" role="img" aria-labelledby="search-n-title search-n-desc" focusable="false">
+              <title id="search-n-title">Flight search path</title>
+              <desc id="search-n-desc">The browser calls the booking API. The API reads from a Redis cache, kept for 15 minutes, the fare-update window. Behind the cache is Sabre GDS, which takes about 14 seconds. The cached path answers in 1.5 seconds.</desc>
+              <rect class="diagram__box" x="1" y="1" width="174" height="44" rx="3"/>
+              <text class="diagram__label" x="15" y="28.5">Browser</text>
+              <path class="diagram__line" d="M88 45V58"/><path class="diagram__tip" d="M88 65l-4.5-8h9z"/>
+              <rect class="diagram__box" x="1" y="66" width="174" height="44" rx="3"/>
+              <text class="diagram__label" x="15" y="93.5">Booking API</text>
+              <path class="diagram__line" d="M88 110V123"/><path class="diagram__tip" d="M88 130l-4.5-8h9z"/>
+              <rect class="diagram__box diagram__box--key" x="1" y="131" width="174" height="80" rx="3"/>
+              <text class="diagram__label" x="15" y="157">Redis cache</text>
+              <text class="diagram__sub" x="15" y="178">kept for 15 minutes,</text>
+              <text class="diagram__sub" x="15" y="195">the fare-update window</text>
+              <path class="diagram__line" d="M88 211V224"/><path class="diagram__tip" d="M88 231l-4.5-8h9z"/>
+              <rect class="diagram__box" x="1" y="232" width="174" height="62" rx="3"/>
+              <text class="diagram__label" x="15" y="258">Sabre GDS</text>
+              <text class="diagram__sub" x="15" y="279">about 14 s</text>
+              <path class="diagram__line diagram__line--key" d="M183 1h8v210h-8"/>
+              <text class="diagram__sub diagram__sub--key" x="201" y="92">The cached</text>
+              <text class="diagram__sub diagram__sub--key" x="201" y="109">path answers in</text>
+              <text class="diagram__figure" x="201" y="138">1.5 s</text>
+            </svg>
+            <svg class="diagram__svg diagram__svg--wide" viewBox="0 0 660 127" width="660" height="127" role="img" aria-labelledby="search-w-title search-w-desc" focusable="false">
+              <title id="search-w-title">Flight search path</title>
+              <desc id="search-w-desc">The browser calls the booking API. The API reads from a Redis cache, kept for 15 minutes, the fare-update window. Behind the cache is Sabre GDS, which takes about 14 seconds. The cached path answers in 1.5 seconds.</desc>
+              <path class="diagram__line diagram__line--key" d="M1 34v-8h500v8"/>
+              <text class="diagram__sub diagram__sub--key" x="1" y="15">The cached path answers in <tspan class="diagram__strong">1.5 s</tspan></text>
+              <rect class="diagram__box" x="1" y="42" width="108" height="84" rx="3"/>
+              <text class="diagram__label" x="15" y="89">Browser</text>
+              <path class="diagram__line" d="M109 84H142"/><path class="diagram__tip" d="M149 84l-8-4.5v9z"/>
+              <rect class="diagram__box" x="150" y="42" width="130" height="84" rx="3"/>
+              <text class="diagram__label" x="164" y="89">Booking API</text>
+              <path class="diagram__line" d="M280 84H313"/><path class="diagram__tip" d="M320 84l-8-4.5v9z"/>
+              <rect class="diagram__box diagram__box--key" x="321" y="42" width="180" height="84" rx="3"/>
+              <text class="diagram__label" x="335" y="72">Redis cache</text>
+              <text class="diagram__sub" x="335" y="94">kept for 15 minutes,</text>
+              <text class="diagram__sub" x="335" y="111">the fare-update window</text>
+              <path class="diagram__line" d="M501 84H534"/><path class="diagram__tip" d="M541 84l-8-4.5v9z"/>
+              <rect class="diagram__box" x="542" y="42" width="117" height="84" rx="3"/>
+              <text class="diagram__label" x="556" y="80">Sabre GDS</text>
+              <text class="diagram__sub" x="556" y="102">about 14 s</text>
+            </svg>
+          </figure>
+
           <figure class="race" data-race>
             <figcaption class="race__head">
               <span>The same search, both ways, in real time</span>
@@ -158,6 +204,52 @@
             <span class="figure__after">4<small>hours</small></span>
           </p>
           <p class="result__text">Moving a travel agency off its old system (Oracle, MySQL or SQL Server) and into nuTRAACS used to take a business analyst a week. I built automated machine-to-machine pipelines that do it in four hours. Six agencies have moved this way.</p>
+
+          <figure class="diagram">
+            <figcaption class="diagram__head">The path of a migration</figcaption>
+            <svg class="diagram__svg diagram__svg--narrow" viewBox="0 0 288 268" width="288" height="268" role="img" aria-labelledby="migration-n-title migration-n-desc" focusable="false">
+              <title id="migration-n-title">Data migration pipeline</title>
+              <desc id="migration-n-desc">Data from Oracle, MySQL and SQL Server goes through an automated machine-to-machine pipeline into nuTRAACS. One week of business analyst work became 4 hours per agency. Six agencies moved.</desc>
+              <rect class="diagram__box" x="1" y="1" width="88" height="40" rx="3"/>
+              <text text-anchor="middle" class="diagram__label" x="45" y="26.5">Oracle</text>
+              <rect class="diagram__box" x="100" y="1" width="88" height="40" rx="3"/>
+              <text text-anchor="middle" class="diagram__label" x="144" y="26.5">MySQL</text>
+              <rect class="diagram__box" x="199" y="1" width="88" height="40" rx="3"/>
+              <text text-anchor="middle" class="diagram__label" x="243" y="26.5">SQL Server</text>
+              <path class="diagram__line" d="M45 41v16h198v-16M144 41v16"/>
+              <path class="diagram__line" d="M144 57V72"/><path class="diagram__tip" d="M144 79l-4.5-8h9z"/>
+              <rect class="diagram__box diagram__box--key" x="1" y="80" width="286" height="102" rx="3"/>
+              <text class="diagram__label" x="15" y="106">Automated machine-to-machine</text>
+              <text class="diagram__label" x="15" y="126">pipeline</text>
+              <text class="diagram__sub" x="15" y="149">One week of business analyst work</text>
+              <text class="diagram__sub" x="15" y="166">became 4 hours per agency</text>
+              <path class="diagram__line" d="M144 182V197"/><path class="diagram__tip" d="M144 204l-4.5-8h9z"/>
+              <rect class="diagram__box" x="1" y="205" width="286" height="62" rx="3"/>
+              <text class="diagram__label" x="15" y="231">nuTRAACS</text>
+              <text class="diagram__sub" x="15" y="252">Six agencies moved</text>
+            </svg>
+            <svg class="diagram__svg diagram__svg--wide" viewBox="0 0 660 146" width="660" height="146" role="img" aria-labelledby="migration-w-title migration-w-desc" focusable="false">
+              <title id="migration-w-title">Data migration pipeline</title>
+              <desc id="migration-w-desc">Data from Oracle, MySQL and SQL Server goes through an automated machine-to-machine pipeline into nuTRAACS. One week of business analyst work became 4 hours per agency. Six agencies moved.</desc>
+              <rect class="diagram__box" x="1" y="1" width="128" height="40" rx="3"/>
+              <text class="diagram__label" x="15" y="26.5">Oracle</text>
+              <rect class="diagram__box" x="1" y="53" width="128" height="40" rx="3"/>
+              <text class="diagram__label" x="15" y="78.5">MySQL</text>
+              <rect class="diagram__box" x="1" y="105" width="128" height="40" rx="3"/>
+              <text class="diagram__label" x="15" y="130.5">SQL Server</text>
+              <path class="diagram__line" d="M129 21h22v104h-22M129 73h22"/>
+              <path class="diagram__line" d="M151 73H183"/><path class="diagram__tip" d="M190 73l-8-4.5v9z"/>
+              <rect class="diagram__box diagram__box--key" x="191" y="21" width="262" height="104" rx="3"/>
+              <text class="diagram__label" x="205" y="49">Automated machine-to-machine</text>
+              <text class="diagram__label" x="205" y="69">pipeline</text>
+              <text class="diagram__sub" x="205" y="93">One week of business analyst work</text>
+              <text class="diagram__sub" x="205" y="110">became 4 hours per agency</text>
+              <path class="diagram__line" d="M453 73H490"/><path class="diagram__tip" d="M497 73l-8-4.5v9z"/>
+              <rect class="diagram__box" x="498" y="21" width="161" height="104" rx="3"/>
+              <text class="diagram__label" x="512" y="66">nuTRAACS</text>
+              <text class="diagram__sub" x="512" y="88">Six agencies moved</text>
+            </svg>
+          </figure>
         </article>
 
       </div>
@@ -232,6 +324,10 @@
           <p>A multi-tenant WhatsApp support desk for small businesses in India and the Gulf. A Claude Haiku assistant on AWS Bedrock answers from the business’s own FAQs, catalogue and orders, using RAG over pgvector and tool calling. It hands the conversation to staff when needed, and works in English, Hindi, Malayalam and Arabic, voice notes included.</p>
           <p>The WhatsApp Cloud API pipeline is built to tolerate faults: signed webhooks are queued in BullMQ with duplicate suppression, per-conversation ordering, and retries with backoff into a dead-letter table. In a 1,000-message load test with injected faults, no reply was duplicated or sent out of order.</p>
           <p class="stack">TypeScript · Next.js · NestJS · Socket.IO · PostgreSQL with row-level security · Redis · Docker · Terraform. Unit, integration, Playwright and eval suites run in CI. Tested in mock mode; not deployed yet.</p>
+          <div class="shots shots--pair">
+            <img src="assets/img/projects/whatsapp-inbox.webp" width="1200" height="750" loading="lazy" decoding="async" alt="The support desk inbox: conversations grouped by who holds them, a thread held by the assistant, and the receipt for its last reply.">
+            <img src="assets/img/projects/whatsapp-thread-mobile.webp" width="390" height="844" loading="lazy" decoding="async" alt="An Arabic conversation on a phone, held by a person, with an internal note.">
+          </div>
         </article>
 
         <article class="project">
@@ -250,6 +346,11 @@
           </div>
           <p>An Android app that turns call recordings into transcripts, summaries and action items with the Gemini API. It handles mixed Arabic–English and Malayalam–English calls. I built it with Claude Code.</p>
           <p class="stack">Kotlin · Jetpack Compose · Hilt · Room · WorkManager, with network-aware retries and exponential backoff · Keystore-encrypted API key · 40 unit tests · GitHub Actions CI that builds a release APK</p>
+          <div class="shots shots--phones">
+            <img src="assets/img/projects/callsum-calls.webp" width="540" height="1200" loading="lazy" decoding="async" alt="CallSum’s call list, grouped by day, with live status.">
+            <img src="assets/img/projects/callsum-summary.webp" width="540" height="1200" loading="lazy" decoding="async" alt="A call summary with key points and action items.">
+            <img src="assets/img/projects/callsum-transcript.webp" width="540" height="1200" loading="lazy" decoding="async" alt="An Arabic and English transcript, with the line being played highlighted.">
+          </div>
         </article>
 
         <article class="project">
@@ -258,6 +359,9 @@
             <p class="tag tag--quiet">Three.js</p>
           </div>
           <p>A walk through my career from Kozhikode to Dubai that you can walk, drive and fly through. Built with Three.js and plain ES modules, with no build step. 3D models by Kenney (CC0).</p>
+          <div class="shots">
+            <img src="assets/img/projects/world.webp" width="1200" height="630" loading="lazy" decoding="async" alt="A low-poly 3D world: a green island with palm trees and an airport, and a city of towers across the sea.">
+          </div>
         </article>
 
       </div>

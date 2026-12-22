@@ -450,6 +450,42 @@ a:hover { color: var(--cobalt-dark); text-decoration-thickness: 2px; }
   .race__head { flex-wrap: wrap; }
 }
 
+/* Diagrams: one drawing per result, in two layouts. The column of boxes is the
+   default; the row replaces it where the panel is wide enough to keep the text
+   readable. Text sizes are in drawing units, about a pixel each at full size. */
+.diagram {
+  margin-top: 30px;
+  padding: 18px 20px 20px;
+  border-radius: 4px;
+  background: var(--paper-sunk);
+  container-type: inline-size;
+}
+.diagram + .race { margin-top: 16px; }
+.diagram__head {
+  margin-bottom: 16px;
+  color: var(--ink-soft);
+  font: 400 0.75rem/1.4 var(--mono);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.diagram__svg { width: 100%; height: auto; }
+.diagram__svg--narrow { max-width: 20rem; }
+.diagram__svg--wide { display: none; max-width: 47.5rem; }
+@container (min-width: 640px) {
+  .diagram__svg--narrow { display: none; }
+  .diagram__svg--wide { display: block; }
+}
+.diagram__box { fill: var(--paper); stroke: var(--ink); stroke-width: 1.5; }
+.diagram__box--key { stroke: var(--cobalt); }
+.diagram__line { fill: none; stroke: var(--ink); stroke-width: 1.5; }
+.diagram__line--key { stroke: var(--cobalt); }
+.diagram__tip { fill: var(--ink); }
+.diagram__label { fill: var(--ink); font: 600 15px/1 var(--sans); }
+.diagram__sub { fill: var(--ink-soft); font: 400 12.5px/1 var(--sans); }
+.diagram__sub--key { fill: var(--cobalt); font-weight: 500; }
+.diagram__strong { font-weight: 600; }
+.diagram__figure { fill: var(--cobalt); font: 600 28px/1 var(--cond); }
+
 /* ---------------------------------------------------------------- experience */
 
 .job + .job {
@@ -514,6 +550,33 @@ a:hover { color: var(--cobalt-dark); text-decoration-thickness: 2px; }
 .project > .stack {
   color: var(--ink-soft);
   font-size: 0.9375rem;
+}
+
+/* Screenshots from the projects' own repos. */
+.shots {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  max-width: 47.5rem;
+  margin-top: 22px;
+}
+.shots img {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  height: auto;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  background: var(--paper-sunk);
+}
+.shots--phones img { flex: 1 1 0; max-width: 15rem; }
+/* A desktop shot and a phone shot, sized to the same height. */
+.shots--pair img:first-child { flex: 1200 1 0; }
+.shots--pair img:last-child { flex: 347 1 0; }
+@media (max-width: 560px) {
+  .shots--pair { flex-wrap: wrap; }
+  .shots--pair img:first-child { flex: none; width: 100%; }
+  .shots--pair img:last-child { flex: none; width: 46%; }
 }
 
 /* ---------------------------------------------------------------- skills */
