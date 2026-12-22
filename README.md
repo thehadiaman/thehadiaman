@@ -1,51 +1,19 @@
-# Hello there, I'm HADI AMAN                                                                                                              🛸
-01001000 01000101 01001100 01001100 01001111 00101100 00100000 01010111 01001111 01010010 01001100 01000100 00100001
+# Hadi Aman
 
-![Dancing Octocat](https://media.giphy.com/media/KzJkzjggfGN5Py6nkT/giphy.gif)
+Senior Full Stack Developer. I work in TypeScript, Node.js, Angular, React and AWS, and I build software for the travel industry.
 
-## About Me
+- Cut flight search on a live booking platform from 14 s to 1.5 s by caching Sabre GDS responses in Redis.
+- Cut data migration from one week to 4 hours per agency with automated machine-to-machine pipelines.
+- Built features and integrations for an ERP that serves 240 travel agencies.
 
-I'm just your friendly neighborhood coder, trying to make the world a better place—one line of code at a time. You'll often find me at my computer, banging my head on the keyboard while pretending to know what I'm doing, then you realize I know what I am doing, isn't it crazy.
+## Projects
 
-- 😄 Pronouns: He/Him
-- 💻 Full-Stack Developer
-- 🎮 Part-Time Student
-- 🚀 Aspiring Mathematician
+- [WhatsApp AI Support Desk](https://github.com/thehadiaman/Whatsapp-Agent): a multi-tenant WhatsApp support desk where an AI assistant answers from a business's own FAQs, catalogue and orders, and hands off to staff. In progress.
+- [Enterprise RAG System](https://github.com/thehadiaman/RAG-System): a local-first app that answers questions over PDFs and cites the page each answer came from.
+- [CallSum](https://github.com/thehadiaman/Audio-summarizer): an Android app that turns call recordings into transcripts, summaries and action items.
 
-## Skills
+## Contact
 
-I like to think I'm pretty good at some things. Here are a few of my superpowers:
-
-- 💡 I can learn anything.
-- 💾 Storing knowledge in my head... until I need it.
-- 🚀 Debugging the un-debuggable.
-- 🌟 Creating code that's so efficient.
-
-## Current Projects
-
-I'm constantly working on exciting projects, like:
-
-- 🤖 Building a robot to fetch my snacks, naa I am kidding.
-- 📚 I am creating a SSO for my future projects, possibly for **my company**.
-
-## Fun Facts
-
-- 📟 I can code until my sleep conquers me.
-- 💤 My favorite debugging tool is a sleep.
-- 🎶 I write songs in binary code.
-
-## Connect with Me
-
-You can connect with me on various platforms:
-
-- 🐦 [Twitter](https://twitter.com/_hadiaman_)
-- 📷 [Instagram](https://instagram.com/_hadi.aman_)
-- 🚀 [LinkedIn](https://www.linkedin.com/in/hadiaman)
-- 💼 [Git](https://github.com/thehadiaman?tab=repositories)
-
-Feel free to explore my repositories and don't hesitate to reach out if you have any questions or just want to chat. Happy coding, and may your bugs be as rare as a unicorn!.
-
-
-
-# 
-# (-_•)╦̵̵̿╤─𐐘      𐐘     𐐘     𐐘      𐐘     𐐘      𐐘       𐐘  𐐘 ╾━╤デ╦︻ (▀̿ĺ̯▀̿ ̿)
+- [hadiaman.com](https://hadiaman.com)
+- [LinkedIn](https://www.linkedin.com/in/hadiaman)
+- [hadiaman.official@gmail.com](mailto:hadiaman.official@gmail.com)
