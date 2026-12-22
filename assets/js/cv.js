@@ -1,6 +1,13 @@
-import { LAYOUTS, layoutFor, flightStatus, boardTitle, dubaiClock } from './content.js';
+import { LAYOUTS, layoutFor, flightStatus, boardTitle, dubaiClock, dubaiDate, DEPARTURE } from './content.js';
 
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ------------------------------------------------------------ Dubai dates */
+
+// After the last day in Dubai, what says "I'm in Dubai" comes off the page.
+if (dubaiDate() > DEPARTURE) {
+  document.querySelectorAll('[data-dubai]').forEach((el) => el.remove());
+}
 
 /* ------------------------------------------------------------ departure board */
 

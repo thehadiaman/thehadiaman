@@ -498,14 +498,14 @@ export function buildKerala({ scene, M, world, glyphs, clips }) {
   });
   refs.pageFrom = new Vector3(-51, 2, -41);
   refs.pageTo = new Vector3(-46.5, 2.4, -45.5);
-  // Diet tracker: an Android phone
+  // CallSum: an Android phone
   const small = new Group();
   const smallBody = new Mesh(new RoundedBoxGeometry(1.8, 3.5, 0.3, 4, 0.2), phoneBody);
   smallBody.position.y = 2.2;
   small.add(smallBody);
-  const dietScreen = new Panel({ width: 1.6, height: 3.2, lit: false, paint: paintDiet });
-  dietScreen.mesh.position.set(0, 2.2, 0.16);
-  small.add(dietScreen.mesh);
+  const callSumScreen = new Panel({ width: 1.6, height: 3.2, lit: false, paint: paintCallSum });
+  callSumScreen.mesh.position.set(0, 2.2, 0.16);
+  small.add(callSumScreen.mesh);
   small.add(box(0.6, 0.5, 0.6, rubber, 0, 0.25, 0));
   small.position.set(-38, 0, -48);
   faceToward(small, -30, -38);
@@ -794,31 +794,69 @@ function paintAnswer(ctx, w, h, stage = 2) {
   });
 }
 
-function paintDiet(ctx, w, h) {
-  ctx.fillStyle = '#fbfaf6';
+// CallSum's summary screen, simplified: the recording, the two tabs, a summary
+// and its action items.
+function paintCallSum(ctx, w, h) {
+  const teal = '#0f6b5e';
+  ctx.fillStyle = '#f6faf8';
   ctx.fillRect(0, 0, w, h);
-  ctx.fillStyle = '#2448c9';
+  ctx.fillStyle = teal;
   ctx.fillRect(0, 0, w, h * 0.12);
-  text(ctx, 'Diet Tracker', w * 0.08, h * 0.08, { cap: h * 0.03, color: '#ffffff' });
-  text(ctx, 'Today', w * 0.08, h * 0.2, { cap: h * 0.03, color: '#1b1d21' });
-  ctx.strokeStyle = '#e2ddd2';
-  ctx.lineWidth = w * 0.06;
-  ctx.beginPath();
-  ctx.arc(w / 2, h * 0.38, w * 0.28, 0, Math.PI * 2);
+  text(ctx, 'CallSum', w * 0.08, h * 0.08, { cap: h * 0.03, color: '#ffffff' });
+  // the recording: play button, progress bar, length
+  ctx.strokeStyle = '#c9d6d2';
+  ctx.lineWidth = h * 0.003;
+  roundRect(ctx, w * 0.08, h * 0.16, w * 0.84, h * 0.09, h * 0.018);
   ctx.stroke();
-  ctx.strokeStyle = '#f3aa1c';
+  ctx.fillStyle = teal;
   ctx.beginPath();
-  ctx.arc(w / 2, h * 0.38, w * 0.28, -Math.PI / 2, -Math.PI / 2 + Math.PI * 1.35);
-  ctx.stroke();
-  text(ctx, '1,420', w / 2, h * 0.39, { cap: h * 0.035, color: '#1b1d21', align: 'center' });
-  text(ctx, 'of 2,100 kcal', w / 2, h * 0.43, { cap: h * 0.016, font: FONTS.sans, weight: 500, color: '#8a8d93', align: 'center' });
-  ['Breakfast · 420', 'Lunch · 640', 'Snack · 360'].forEach((row, i) => {
-    ctx.fillStyle = '#f0ece3';
-    roundRect(ctx, w * 0.08, h * (0.55 + i * 0.1), w * 0.84, h * 0.08, h * 0.015);
-    ctx.fill();
-    text(ctx, row, w * 0.13, h * (0.6 + i * 0.1), { cap: h * 0.022, font: FONTS.sans, weight: 600, color: '#1b1d21' });
+  ctx.arc(w * 0.2, h * 0.205, h * 0.026, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath();
+  ctx.moveTo(w * 0.182, h * 0.193);
+  ctx.lineTo(w * 0.182, h * 0.217);
+  ctx.lineTo(w * 0.226, h * 0.205);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = '#cfe6e0';
+  roundRect(ctx, w * 0.32, h * 0.197, w * 0.36, h * 0.016, h * 0.008);
+  ctx.fill();
+  text(ctx, '4:12', w * 0.88, h * 0.212, { cap: h * 0.015, font: FONTS.sans, weight: 600, color: '#50545c', align: 'right' });
+  // tabs: Summary is the open one
+  text(ctx, 'Summary', w * 0.1, h * 0.31, { cap: h * 0.017, font: FONTS.sans, weight: 600, color: teal });
+  text(ctx, 'Transcript', w * 0.54, h * 0.31, { cap: h * 0.017, font: FONTS.sans, weight: 500, color: '#8a8d93' });
+  ctx.fillStyle = '#dfe5e2';
+  ctx.fillRect(0, h * 0.33, w, h * 0.003);
+  ctx.fillStyle = teal;
+  ctx.fillRect(w * 0.08, h * 0.326, w * 0.36, h * 0.007);
+  // the summary
+  ['Car service booked', 'for Saturday 10 AM'].forEach((line, i) => {
+    text(ctx, line, w * 0.08, h * (0.4 + i * 0.045), {
+      cap: h * 0.024, font: FONTS.sans, weight: 600, color: '#1b1d21', maxW: w * 0.84,
+    });
   });
-  text(ctx, 'Kotlin · multi-module Gradle', w / 2, h * 0.93, { cap: h * 0.018, font: FONTS.sans, weight: 500, color: '#8a8d93', align: 'center' });
+  ctx.strokeStyle = '#c9d6d2';
+  roundRect(ctx, w * 0.08, h * 0.475, w * 0.58, h * 0.05, h * 0.012);
+  ctx.stroke();
+  text(ctx, 'Arabic, English', w * 0.13, h * 0.508, { cap: h * 0.015, font: FONTS.sans, weight: 600, color: '#1b1d21', maxW: w * 0.48 });
+  // action items
+  text(ctx, 'Action items', w * 0.08, h * 0.6, { cap: h * 0.016, font: FONTS.sans, weight: 600, color: teal });
+  ['Send the confirmation', 'Drop the car off'].forEach((row, i) => {
+    const y = h * (0.665 + i * 0.085);
+    ctx.fillStyle = '#eaf1ee';
+    roundRect(ctx, w * 0.08, y - h * 0.035, w * 0.84, h * 0.07, h * 0.015);
+    ctx.fill();
+    ctx.strokeStyle = teal;
+    ctx.lineWidth = h * 0.004;
+    ctx.beginPath();
+    ctx.arc(w * 0.17, y, h * 0.013, 0, Math.PI * 2);
+    ctx.stroke();
+    text(ctx, row, w * 0.25, y + h * 0.008, { cap: h * 0.018, font: FONTS.sans, weight: 600, color: '#1b1d21', maxW: w * 0.62 });
+  });
+  text(ctx, 'Kotlin · Jetpack Compose · Gemini API', w / 2, h * 0.93, {
+    cap: h * 0.016, font: FONTS.sans, weight: 500, color: '#8a8d93', align: 'center', maxW: w * 0.88,
+  });
 }
 
 // Park benches you can sit on. Kenney's bench has its origin at a back corner

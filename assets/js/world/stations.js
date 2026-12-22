@@ -10,10 +10,10 @@ import { flightStatus, dubaiClock } from '../content.js';
 export const onDubaiSide = (z) => z < -200;
 
 const DEPARTURES = ['DXB  DUBAI  05 DEC', 'SEARCH  14.0S > 1.5S', 'REDIS FARE CACHE 15 MIN', 'BUILDMYTRAVEL.AE'];
-const ARRIVALS = ['CCJ  KOZHIKODE', 'HADI AMAN', 'AVAILABLE FROM 05 DEC'];
+const ARRIVALS = ['CCJ  KOZHIKODE', 'HADI AMAN', 'IN DUBAI UNTIL 05 FEB'];
 // while the dead walk (the boards only have capitals, digits and . , : - / @ &)
 const DEPARTURES_HAUNTED = ['DXB  DUBAI  05 DEC', 'REASON: ZOMBIES', 'BRAINS: CARRY-ON ONLY', 'DO NOT FEED THE PILOT'];
-const ARRIVALS_HAUNTED = ['CCJ  KOZHIKODE', 'HADI AMAN: STILL ALIVE', 'STILL AVAILABLE 05 DEC'];
+const ARRIVALS_HAUNTED = ['CCJ  KOZHIKODE', 'HADI AMAN: STILL ALIVE', 'STILL HERE TILL 05 FEB'];
 
 // A glowing ball with a fading trail, for the search race.
 class Orb {

@@ -4,6 +4,10 @@
 // before → ON TIME, on the day → BOARDING, after → LANDED (and the board becomes ARRIVALS).
 export const ARRIVAL = '2026-12-05';
 
+// Hadi's last day in Dubai (Dubai time). From the next day the CV page drops
+// everything marked data-dubai: the Dubai rows and the Dubai part of the contact line.
+export const DEPARTURE = '2027-02-05';
+
 export const STATUS_WORDS = [' ', 'ON TIME', 'BOARDING', 'LANDED'];
 
 // One layout per width. `status` is the coloured remarks flap, which takes the

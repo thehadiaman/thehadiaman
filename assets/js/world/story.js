@@ -10,13 +10,13 @@ export const CHAPTERS = [
     kicker: '01 · Kozhikode, Kerala',
     title: 'Hi, I’m Hadi.',
     html: `
-      <p>Senior full stack developer, 4.5+ years in. I build software for the travel industry in
+      <p>Senior full stack developer, 5 years in. I build software for the travel industry in
       TypeScript, Node.js, Angular and React, on PostgreSQL, Redis and AWS.</p>
-      <p>This little world follows my route from Kozhikode to Dubai, where I’ll be from
-      <strong>5 December 2026</strong>. Each stop is a chapter of the CV.</p>
+      <p>This little world follows my route from Kozhikode to Dubai, where I am until
+      <strong>5 February 2027</strong>. Each stop is a chapter of the CV.</p>
       <ul class="card__facts">
-        <li><span>Interviews</span> In person in Dubai from 5 Dec 2026</li>
-        <li><span>Visa</span> Visit visa, 2 months</li>
+        <li><span>Interviews</span> In person in Dubai until 5 Feb 2027</li>
+        <li><span>Visa</span> Visit visa, until 5 Feb 2027</li>
         <li><span>Notice</span> 30 days, negotiable</li>
       </ul>`,
   },
@@ -82,8 +82,10 @@ export const CHAPTERS = [
         <li><strong><a href="https://github.com/thehadiaman/RAG-System" target="_blank" rel="noopener">Enterprise RAG System</a></strong><br>
         Answers questions over PDFs (tables, charts, scans) with page-level citations, and flags numbers that
         aren’t in the cited pages. ChromaDB hybrid search, Ollama and Bedrock, FastAPI in Docker.</li>
-        <li><strong><a href="https://github.com/thehadiaman/diet-app" target="_blank" rel="noopener">Diet Tracker</a></strong><br>
-        Kotlin Android app, multi-module Gradle.</li>
+        <li><strong><a href="https://github.com/thehadiaman/Audio-summarizer" target="_blank" rel="noopener">CallSum</a></strong> (Android)<br>
+        Turns call recordings into transcripts, summaries and action items with the Gemini API, including mixed
+        Arabic–English and Malayalam–English calls. Kotlin, Jetpack Compose, Hilt, Room and WorkManager;
+        40 unit tests and GitHub Actions CI that builds a release APK. Built with Claude Code.</li>
       </ul>`,
   },
   {
@@ -92,7 +94,8 @@ export const CHAPTERS = [
     kicker: '06 · SNC · Senior Developer · Dec 2025 – now',
     title: 'Flight booking, 14 s down to 1.5 s',
     html: `
-      <p>I built <a href="https://ticketing.buildmytravel.ae" target="_blank" rel="noopener">ticketing.buildmytravel.ae</a>,
+      <p>Soft Touch Network and Communication (SNC) is in Abu Dhabi; I work remotely from Kozhikode.
+      I built <a href="https://ticketing.buildmytravel.ae" target="_blank" rel="noopener">ticketing.buildmytravel.ae</a>,
       a live flight booking platform for a UAE travel company: Sabre GDS for search and booking, N-Genius
       payments, TypeScript (Node.js, React), PostgreSQL and Firebase on AWS.</p>
       <p>Sabre takes about 14 seconds to answer a search, and fares update in 15-minute windows. Caching Sabre’s
@@ -109,24 +112,23 @@ export const CHAPTERS = [
     id: 'gate',
     short: 'Gate',
     kicker: '07 · Gate 1 · CCJ → DXB',
-    title: 'Next: Dubai',
+    title: 'The flight to Dubai',
     html: `
-      <p>Kozhikode to Dubai on <strong>5 December 2026</strong>, on a two-month visit visa. Available for
-      in-person interviews in Dubai from that day. Notice period: 30 days, negotiable.</p>
+      <p>I flew from Kozhikode to Dubai on <strong>5 December 2026</strong>, on a visit visa. I’m in Dubai until
+      <strong>5 February 2027</strong> and available for in-person interviews. Notice period: 30 days, negotiable.</p>
       <p><button type="button" class="card__btn card__btn--go" data-action="board">Board the flight</button></p>`,
   },
   {
     id: 'dubai',
     short: 'Dubai',
-    kicker: '08 · Dubai · from 5 Dec 2026',
+    kicker: '08 · Dubai · until 5 Feb 2027',
     title: 'Let’s talk',
     html: `
-      <p>Email is the quickest way to reach me. I’m in Dubai from 5 December 2026 and can meet in person from that day.</p>
+      <p>Email is the quickest way to reach me. I’m in Dubai until 5 February 2027 and can meet in person.</p>
       <p class="card__email"><a href="mailto:${EMAIL}">${EMAIL}</a>
         <button type="button" class="card__btn card__btn--small" data-action="copy">Copy</button></p>
       <ul class="card__facts">
-        <li><span>UAE</span> <a href="tel:+971561983757">+971 56 198 3757</a></li>
-        <li><span>India</span> <a href="tel:+918281177057">+91 82811 77057</a></li>
+        <li><span>Phone</span> <a href="tel:+971506437057">+971 50 643 7057</a></li>
         <li><span>LinkedIn</span> <a href="https://www.linkedin.com/in/hadiaman" target="_blank" rel="noopener">linkedin.com/in/hadiaman</a></li>
         <li><span>GitHub</span> <a href="https://github.com/thehadiaman" target="_blank" rel="noopener">github.com/thehadiaman</a></li>
         <li><span>CV</span> <a href="assets/hadi-aman-cv.pdf">PDF, 2 pages</a> · <a href="cv.html">plain page</a></li>

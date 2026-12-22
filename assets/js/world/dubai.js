@@ -65,7 +65,7 @@ export function buildDubai({ scene, M, world, glyphs }) {
   taxiStand.rotation.y = Math.PI;
   scene.add(taxiStand);
   world.circle(taxiStand.position.x, taxiStand.position.z, 0.3);
-  addSign(scene, world, 'dubai', { number: 8, title: 'Dubai, from 5 Dec 2026', sub: 'Arrivals. Let’s talk.' });
+  addSign(scene, world, 'dubai', { number: 8, title: 'Dubai, until 5 Feb 2027', sub: 'Arrivals. Let’s talk.' });
 
   /* ------------------------------------------------ skyline */
   const tall = createSupertall(8, -448);
