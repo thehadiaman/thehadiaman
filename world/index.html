@@ -34,7 +34,7 @@
 <header class="hud">
   <a class="hud__id" href="/">
     <strong>Hadi Aman</strong>
-    <span>Senior Full Stack Developer · in Dubai until 5 Feb 2027</span>
+    <span>Senior Full Stack Developer<span class="hud__where"> · in Dubai until 5 Feb 2027</span></span>
   </a>
   <nav class="hud__links" aria-label="Contact">
     <a class="hud__cta" href="mailto:hadiaman.official@gmail.com">Email me</a>
@@ -45,9 +45,9 @@
       <svg class="hud__moon" viewBox="0 0 20 20" aria-hidden="true"><path d="M15.6 12.6A6.6 6.6 0 0 1 7.4 4.4a6.6 6.6 0 1 0 8.2 8.2Z"/></svg>
       <span data-time-text>09:30</span><span class="sr-only" data-time-label>, switch to night</span>
     </button>
-    <button type="button" class="hud__sound" data-mute aria-pressed="false" title="Sound on/off (M)">
+    <button type="button" class="hud__sound" data-mute aria-pressed="true" title="Sound on/off (M)">
       <svg viewBox="0 0 20 20" aria-hidden="true"><path class="hud__speaker" d="M3 7.5h3l4-3.5v12l-4-3.5H3z"/><path class="hud__waves" d="M13 7.2a4 4 0 0 1 0 5.6M15.4 5a7.2 7.2 0 0 1 0 10"/><path class="hud__x" d="M13 7.5l5 5M18 7.5l-5 5"/></svg>
-      <span class="sr-only" data-mute-label>Mute sound</span>
+      <span class="sr-only" data-mute-label>Turn sound on</span>
     </button>
     <button type="button" class="hud__help" data-help aria-expanded="false" aria-controls="help">?<span class="sr-only"> Controls</span></button>
   </nav>
@@ -55,6 +55,7 @@
 
 <section class="help" id="help" data-help-panel hidden aria-label="Controls">
   <h2>Getting around</h2>
+  <div data-help-keys>
   <dl>
     <div><dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrows</dt><dd>walk</dd></div>
     <div><dt><kbd>Shift</kbd></dt><dd>run</dd></div>
@@ -70,6 +71,22 @@
   <p><strong>Cars and taxis.</strong> Walk up to the car outside home (or at Dubai arrivals) and press <kbd>E</kbd> to drive; hold <kbd>N</kbd> for nitro. At a taxi stand, or next to any taxi in Dubai, press <kbd>E</kbd> and pick where to go.</p>
   <p><strong>The plane.</strong> It flies itself. Press an arrow key to take the controls, land gently on either runway, or hand back to autopilot. Fly into trouble and help arrives.</p>
   <p>Or just press <strong>Next</strong> on each card and I’ll walk you through it.</p>
+  </div>
+  <div data-help-touch hidden>
+  <dl>
+    <div><dt>Tap the ground</dt><dd>walk there</dd></div>
+    <div><dt>Tap a stop’s label</dt><dd>walk to that stop</dd></div>
+    <div><dt>Drag</dt><dd>look around (drag up to look at the sky)</dd></div>
+    <div><dt>Pinch</dt><dd>zoom</dd></div>
+    <div><dt>The yellow button</dt><dd>use what’s beside you</dd></div>
+    <div><dt>The bar at the bottom</dt><dd>jump to any stop</dd></div>
+    <div><dt>The sun or moon</dt><dd>day or night</dd></div>
+    <div><dt>The speaker</dt><dd>sound on or off</dd></div>
+  </dl>
+  <p><strong>Cars and taxis.</strong> Walk up to the car outside home (or at Dubai arrivals) and tap <strong>Drive the car</strong>. Steer with the thumb stick, hold <strong>Nitro</strong> for a boost, and tap <strong>Get out</strong> to leave. At a taxi stand, or next to any taxi in Dubai, tap <strong>Take a taxi</strong> and pick where to go.</p>
+  <p><strong>The plane.</strong> It flies itself. Tap <strong>Take the controls</strong> and fly with the thumb stick, holding <strong>Faster</strong> or <strong>Slower</strong>. Land gently on either runway, or hand back to autopilot. Fly into trouble and help arrives.</p>
+  <p>Or just tap <strong>Next</strong> on each card and I’ll walk you through it.</p>
+  </div>
   <p class="help__small">Prefer reading? <a href="/">The same CV is on the CV page.</a></p>
   <p class="help__small">3D models by <a href="https://kenney.nl" target="_blank" rel="noopener">Kenney</a> (CC0). Built with Three.js.</p>
   <button type="button">Got it</button>

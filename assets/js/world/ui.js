@@ -76,9 +76,14 @@ export class UI {
       else onAction(action);
     });
 
-    // help panel
+    // help panel: the page holds the keyboard controls and the touch controls;
+    // keep the set this device has
     const help = $('[data-help]');
     const helpPanel = $('[data-help-panel]');
+    const touch = document.body.classList.contains('is-touch');
+    helpPanel.querySelector(touch ? '[data-help-keys]' : '[data-help-touch]')?.remove();
+    const touchHelp = helpPanel.querySelector('[data-help-touch]');
+    if (touchHelp) touchHelp.hidden = false;
     help.addEventListener('click', () => {
       const open = helpPanel.hidden;
       helpPanel.hidden = !open;
@@ -129,6 +134,16 @@ export class UI {
 
   chapter(i) {
     this.chapterButtons.forEach((b, k) => b.setAttribute('aria-current', k === i ? 'step' : 'false'));
+    // on phones the bar scrolls sideways: bring the current stop into view
+    if (i === this.shownChapter) return;
+    this.shownChapter = i;
+    const b = this.chapterButtons[i];
+    const bar = b?.closest('.chapters');
+    if (!bar || bar.scrollWidth <= bar.clientWidth) return;
+    bar.scrollTo({
+      left: b.offsetLeft - (bar.clientWidth - b.offsetWidth) / 2,
+      behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+    });
   }
 
   card(chapter) {

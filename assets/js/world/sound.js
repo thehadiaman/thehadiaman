@@ -1,17 +1,18 @@
 // Sound, all synthesised with Web Audio: no files to download, and every sound
 // can follow what's happening (engine pitch with speed, footsteps by surface).
-// Browsers only allow audio after a click or key press, so nothing plays until
-// then; the speaker button (or M) mutes it, and the choice is remembered.
+// It is off until the visitor asks for it with the speaker button (or M), and
+// that choice is remembered. Until then no AudioContext is created at all.
 
 import { Vector3 } from '../../vendor/three.min.js';
 
 const STORE = 'hadi-world-muted';
 
+// Muted unless the visitor has chosen sound before ('0' is "sound on").
 function stored() {
   try {
-    return localStorage.getItem(STORE) === '1';
+    return localStorage.getItem(STORE) !== '0';
   } catch {
-    return false;
+    return true;
   }
 }
 
@@ -31,8 +32,9 @@ export class Sound {
     return Boolean(this.ctx) && this.ctx.state === 'running';
   }
 
-  // Call from a click or key press: starts the audio (once).
+  // Call from a click or key press: starts the audio (once), if sound is wanted.
   unlock() {
+    if (this.muted) return;
     if (!this.ctx) {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       if (!AudioCtx) return;
@@ -43,7 +45,7 @@ export class Sound {
         else if (!this.muted) this.ctx.resume();
       });
     }
-    if (!this.muted && this.ctx.state !== 'running') this.ctx.resume();
+    if (this.ctx.state !== 'running') this.ctx.resume();
   }
 
   setMuted(muted) {
@@ -53,11 +55,13 @@ export class Sound {
     } catch {
       /* private mode: fine, just not remembered */
     }
+    if (!muted) this.unlock(); // turning sound on is what starts the audio
     if (!this.ctx) return;
     const now = this.ctx.currentTime;
     this.master.gain.cancelScheduledValues(now);
     this.master.gain.setTargetAtTime(muted ? 0 : 0.8, now, 0.05);
-    if (!muted) this.ctx.resume();
+    // once it has faded out, stop the audio clock too
+    if (muted) setTimeout(() => this.muted && this.ctx.suspend(), 300);
   }
 
   /* ------------------------------------------------ the graph */
